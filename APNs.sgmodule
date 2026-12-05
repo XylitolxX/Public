@@ -9,17 +9,17 @@ dns-server = 223.5.5.5, 119.29.29.29
 always-real-ip = %APPEND% *.push.apple.com, *.courier.push.apple.com
 
 [Rule]
-# 精准匹配苹果推送域名与专用 5223 端口（已移除容易引发冲突的 akadns.net）
-DOMAIN-SUFFIX,push.apple.com,Proxy
-DEST-PORT,5223,Proxy
+# 精准匹配苹果推送域名与专用 5223 端口
+DOMAIN-SUFFIX,push.apple.com,𝐏𝐫𝐨𝐱𝐲
+DEST-PORT,5223,𝐏𝐫𝐨𝐱𝐲
 
-IP-CIDR,17.249.0.0/16,Proxy,no-resolve
-IP-CIDR,17.252.0.0/16,Proxy,no-resolve
-IP-CIDR,17.57.144.0/22,Proxy,no-resolve
-IP-CIDR,17.188.128.0/18,Proxy,no-resolve
-IP-CIDR,17.188.20.0/23,Proxy,no-resolve
+IP-CIDR,17.249.0.0/16,𝐏𝐫𝐨𝐱𝐲,no-resolve
+IP-CIDR,17.252.0.0/16,𝐏𝐫𝐨𝐱𝐲,no-resolve
+IP-CIDR,17.57.144.0/22,𝐏𝐫𝐨𝐱𝐲,no-resolve
+IP-CIDR,17.188.128.0/18,𝐏𝐫𝐨𝐱𝐲,no-resolve
+IP-CIDR,17.188.20.0/23,𝐏𝐫𝐨𝐱𝐲,no-resolve
 
-IP-CIDR6,2620:149:a44::/48,Proxy,no-resolve
-IP-CIDR6,2403:300:a42::/48,Proxy,no-resolve
-IP-CIDR6,2403:300:a51::/48,Proxy,no-resolve
-IP-CIDR6,2a01:b740:a42::/48,Proxy,no-resolve
+IP-CIDR6,2620:149:a44::/48,𝐏𝐫𝐨𝐱𝐲,no-resolve
+IP-CIDR6,2403:300:a42::/48,𝐏𝐫𝐨𝐱𝐲,no-resolve
+IP-CIDR6,2403:300:a51::/48,𝐏𝐫𝐨𝐱𝐲,no-resolve
+IP-CIDR6,2a01:b740:a42::/48,𝐏𝐫𝐨𝐱𝐲,no-resolve
