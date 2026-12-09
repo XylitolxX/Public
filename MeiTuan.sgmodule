@@ -1,10 +1,9 @@
-#!name=美团 & 美团外卖
-#!tag=APP Adblock
-
+#!name=美团 & 美团外卖去广告
+#!desc=拦截美团及美团外卖开屏广告、推广弹窗及订单详情页推荐
+#!category=AdBlock
 
 [Rule]
-# > 美团
-DOMAIN,flowplus.meituan.net,REJECT
+# > 美团去广告及 HTTPDNS 拦截
 DOMAIN-SUFFIX,analytics.meituan.net,REJECT
 DOMAIN-SUFFIX,meituan.xn,REJECT
 DOMAIN-SUFFIX,meituan.yoga,REJECT
@@ -17,19 +16,15 @@ DOMAIN-SUFFIX,dreport.meituan.net,REJECT
 DOMAIN-SUFFIX,d.meituan.net,REJECT
 
 [Map Local]
-# > 美团 & 美团外卖
+# > 美团 & 美团外卖开屏及推广资源
 ^https?:\/\/wmapi\.meituan\.com\/api\/v7\/(loadInfo|openscreen|startpicture)\? data-type=text data="{}" status-code=200
-
 ^https?:\/\/(s3plus|flowplus)\.meituan\.net\/v\d\/\w+\/linglong\/\w+\.(gif|jpg|mp4) data-type=text data="{}" status-code=200
-
 ^https?:\/\/img\.meituan\.net\/bizad\/bizad_brandCpt_\d+\.jpg data-type=text data="{}" status-code=200
-
 ^https?:\/\/s3plus\.meituan\.net\/ocean-blk-index\/index\/blk_conf_73\.json data-type=text data="{}" status-code=200
-
 ^https?:\/\/s3plus\.meituan\.net\/v1\/mss_\w+\/(brandcpt-vedio|waimai-alita)\/\w+\.zip$ data-type=text data="{}" status-code=200
 
 # > 美团订单详情页更多推荐
 ^https?:\/\/apimobile\.meituan\.com\/group\/v1\/recommend\/unity\/recommends data-type=text data="{}" status-code=200
 
 [MITM]
-hostname = %APPEND% img.meituan.net, s3plus.meituan.net, flowplus.meituan.net, apimobile.meituan.com
+hostname = %APPEND% wmapi.meituan.com, img.meituan.net, s3plus.meituan.net, flowplus.meituan.net, apimobile.meituan.com
