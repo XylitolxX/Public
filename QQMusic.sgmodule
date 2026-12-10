@@ -1,0 +1,51 @@
+#!name=QQ音乐去广告
+#!desc=拦截QQ音乐开屏广告、信息流广告及腾讯系追踪上报（首次启用需清除缓存或彻底重启App生效）
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/QQMusic.sgmodule
+#!icon=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/QQMusic.png
+#!category=AdBlock
+
+[Rule]
+# > 腾讯音乐（TME）广告与统计
+DOMAIN,ad.tencentmusic.com,REJECT
+DOMAIN,adx.tencentmusic.com,REJECT
+DOMAIN,adcdn.tencentmusic.com,REJECT
+DOMAIN,adcdn6.tencentmusic.com,REJECT
+DOMAIN,adclick.tencentmusic.com,REJECT
+DOMAIN,adexpo.tencentmusic.com,REJECT
+DOMAIN,admonitor.tencentmusic.com,REJECT
+DOMAIN,adstats.tencentmusic.com,REJECT
+DOMAIN,monitor.music.qq.com,REJECT
+DOMAIN,stat.y.qq.com,REJECT
+DOMAIN,tmead.y.qq.com,REJECT
+DOMAIN,tmeadbak.y.qq.com,REJECT
+DOMAIN,tmeadcomm.y.qq.com,REJECT
+
+# > 腾讯系广点通（GDT）与行为追踪
+DOMAIN-SUFFIX,e.qq.com,REJECT
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN-SUFFIX,rqd.qq.com,REJECT
+DOMAIN-SUFFIX,wup.imtt.qq.com,REJECT
+DOMAIN-SUFFIX,imtmp.net,REJECT
+DOMAIN,h.trace.qq.com,REJECT
+DOMAIN,oth.str.mdt.qq.com,REJECT
+DOMAIN,otheve.beacon.qq.com,REJECT
+DOMAIN,p.l.qq.com,REJECT
+DOMAIN,us.l.qq.com,REJECT
+DOMAIN,amsweb-cdn-gz-1258344696.file.myqcloud.com,REJECT
+DOMAIN,wallpaper-1258344696.file.myqcloud.com,REJECT
+IP-CIDR,120.222.240.171/32,REJECT,no-resolve
+
+[URL Rewrite]
+# 开屏广告与压缩广告接口
+^https?:\/\/.+?\/music\/common\/upload\/t_splash_info\/ - reject
+^https:\/\/music\.y\.qq\.com\/maproxy\/getPbCompressAd - reject
+
+[Map Local]
+# 信息流与定向推广图替换为 1x1 透明图
+^https?:\/\/y\.gtimg\.cn\/music\/common\/+upload\/kg_ad\/.*?\d{4}\.jpg data-type=tiny-gif status-code=200
+^https?:\/\/y\.gtimg\.cn\/music\/common\/upload\/targeted_ads data-type=tiny-gif status-code=200
+
+[MITM]
+hostname = %APPEND% y.gtimg.cn, music.y.qq.com
