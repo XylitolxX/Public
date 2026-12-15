@@ -1,8 +1,6 @@
 #!name=𝐀𝐝𝐆𝐮𝐚𝐫𝐝
-#!desc=Update time: 2026-12-02 11:21:54 UTC+8\nHomepage: https://github.com/TG-Twilight/AWAvenue-Ads-Rule
 #!category=广告拦截
 #!icon=https://avatars.githubusercontent.com/u/121682528?s=144
-#!homepage=https://awavenue.top
 
 [Rule]
 IP-CIDR,111.20.26.186/32,REJECT,no-resolve,pre-matching
