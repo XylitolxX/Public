@@ -6,19 +6,19 @@
 #!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/meituan.png
 #!category=AdBlock
 #!date=2026-12-22
-#!version=1.2
+#!version=1.3
 
 [Rule]
-# > 美团去广告（HTTPDNS d.meituan.net 已放行，避免重试拖慢启动；上报类 REJECT-DROP 防重试刷屏）
-DOMAIN-SUFFIX,analytics.meituan.net,REJECT-DROP
+# > 美团去广告（HTTPDNS d.meituan.net 已放行，避免重试拖慢启动）
+DOMAIN-SUFFIX,analytics.meituan.net,REJECT
 DOMAIN-SUFFIX,meituan.xn,REJECT
 DOMAIN-SUFFIX,meituan.yoga,REJECT
 DOMAIN-SUFFIX,meituangov.cn,REJECT
-DOMAIN-SUFFIX,report.meituan.com,REJECT-DROP
-DOMAIN-SUFFIX,wmlog.meituan.com,REJECT-DROP
+DOMAIN-SUFFIX,report.meituan.com,REJECT
+DOMAIN-SUFFIX,wmlog.meituan.com,REJECT
 DOMAIN-SUFFIX,ad.e.waimai.sankuai.com,REJECT
 DOMAIN-SUFFIX,mads.meituan.com,REJECT
-DOMAIN-SUFFIX,dreport.meituan.net,REJECT-DROP
+DOMAIN-SUFFIX,dreport.meituan.net,REJECT
 
 [Map Local]
 # > 美团 & 美团外卖开屏及推广资源（loadInfo 带启动配置，不置空）
