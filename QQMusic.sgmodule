@@ -6,12 +6,15 @@
 #!icon=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/QQMusic.png
 #!category=AdBlock
 #!date=2026-12-22
-#!version=1.1
+#!version=1.2
 
 [Rule]
 # > 屏蔽 QUIC，逼走 HTTPS 以便 MITM 解密匹配开屏 Rewrite
-AND,((DOMAIN,y.gtimg.cn),(PROTOCOL,QUIC)),REJECT
-AND,((DOMAIN,music.y.qq.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,music.y.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,gtimg.cn),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,tencentmusic.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,us.l.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,y.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 DOMAIN,tmeadquic.y.qq.com,REJECT
 
 # > 腾讯音乐（TME）广告与统计
