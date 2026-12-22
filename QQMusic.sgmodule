@@ -5,8 +5,15 @@
 #!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/QQMusic.sgmodule
 #!icon=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/QQMusic.png
 #!category=AdBlock
+#!date=2026-12-22
+#!version=1.1
 
 [Rule]
+# > 屏蔽 QUIC，逼走 HTTPS 以便 MITM 解密匹配开屏 Rewrite
+AND,((DOMAIN,y.gtimg.cn),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,music.y.qq.com),(PROTOCOL,QUIC)),REJECT
+DOMAIN,tmeadquic.y.qq.com,REJECT
+
 # > 腾讯音乐（TME）广告与统计
 DOMAIN,ad.tencentmusic.com,REJECT
 DOMAIN,adx.tencentmusic.com,REJECT
@@ -41,6 +48,8 @@ IP-CIDR,120.222.240.171/32,REJECT,no-resolve
 # 开屏广告与压缩广告接口
 ^https?:\/\/.+?\/music\/common\/upload\/t_splash_info\/ - reject
 ^https:\/\/music\.y\.qq\.com\/maproxy\/getPbCompressAd - reject
+^https?:\/\/us\.l\.qq\.com\/exapp - reject
+^https?:\/\/(c6|shc6)\.y\.qq\.com\/tips\/fcgi-bin\/fcg_get_advert - reject
 
 [Map Local]
 # 信息流与定向推广图替换为 1x1 透明图
@@ -48,4 +57,4 @@ IP-CIDR,120.222.240.171/32,REJECT,no-resolve
 ^https?:\/\/y\.gtimg\.cn\/music\/common\/upload\/targeted_ads data-type=tiny-gif status-code=200
 
 [MITM]
-hostname = %APPEND% y.gtimg.cn, music.y.qq.com
+hostname = %APPEND% y.gtimg.cn, music.y.qq.com, us.l.qq.com, c6.y.qq.com, shc6.y.qq.com
