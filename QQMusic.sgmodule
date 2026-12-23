@@ -1,5 +1,5 @@
 #!name=𝐐𝐐𝐌𝐮𝐬𝐢𝐜 𝐀𝐝𝐆𝐮𝐚𝐫𝐝
-#!desc=拦截QQ音乐开屏广告、信息流广告及腾讯系追踪上报（首次启用需清除缓存或彻底重启App生效）
+#!desc=QQ音乐去广告
 #!author=奶思
 #!homepage=https://github.com/fmz200/wool_scripts
 #!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/QQMusic.sgmodule
@@ -9,7 +9,6 @@
 #!version=1.2
 
 [Rule]
-# > 屏蔽 QUIC，逼走 HTTPS 以便 MITM 解密匹配开屏 Rewrite
 AND,((DOMAIN-SUFFIX,music.y.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,gtimg.cn),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,tencentmusic.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
@@ -17,7 +16,6 @@ AND,((DOMAIN,us.l.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,y.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 DOMAIN,tmeadquic.y.qq.com,REJECT
 
-# > 腾讯音乐（TME）广告与统计
 DOMAIN,ad.tencentmusic.com,REJECT
 DOMAIN,adx.tencentmusic.com,REJECT
 DOMAIN,adcdn.tencentmusic.com,REJECT
@@ -32,7 +30,6 @@ DOMAIN,tmead.y.qq.com,REJECT
 DOMAIN,tmeadbak.y.qq.com,REJECT
 DOMAIN,tmeadcomm.y.qq.com,REJECT
 
-# > 腾讯系广点通（GDT）与行为追踪
 DOMAIN-SUFFIX,e.qq.com,REJECT
 DOMAIN-SUFFIX,gdt.qq.com,REJECT
 DOMAIN-SUFFIX,rqd.qq.com,REJECT
@@ -48,14 +45,12 @@ DOMAIN,wallpaper-1258344696.file.myqcloud.com,REJECT
 IP-CIDR,120.222.240.171/32,REJECT,no-resolve
 
 [URL Rewrite]
-# 开屏广告与压缩广告接口
 ^https?:\/\/.+?\/music\/common\/upload\/t_splash_info\/ - reject
 ^https:\/\/music\.y\.qq\.com\/maproxy\/getPbCompressAd - reject
 ^https?:\/\/us\.l\.qq\.com\/exapp - reject
 ^https?:\/\/(c6|shc6)\.y\.qq\.com\/tips\/fcgi-bin\/fcg_get_advert - reject
 
 [Map Local]
-# 信息流与定向推广图替换为 1x1 透明图
 ^https?:\/\/y\.gtimg\.cn\/music\/common\/+upload\/kg_ad\/.*?\d{4}\.jpg data-type=tiny-gif status-code=200
 ^https?:\/\/y\.gtimg\.cn\/music\/common\/upload\/targeted_ads data-type=tiny-gif status-code=200
 
