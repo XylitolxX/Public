@@ -1,5 +1,5 @@
 #!name=𝐌𝐓 𝐀𝐝𝐆𝐮𝐚𝐫𝐝
-#!desc=美团去广告
+#!desc=拦截美团及美团外卖开屏广告、推广弹窗及订单详情页推荐
 #!author=奶思
 #!homepage=https://github.com/fmz200/wool_scripts
 #!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/MeiTuan.sgmodule
@@ -9,6 +9,7 @@
 #!version=1.3
 
 [Rule]
+# > 美团去广告及 HTTPDNS 拦截
 DOMAIN-SUFFIX,analytics.meituan.net,REJECT
 DOMAIN-SUFFIX,meituan.xn,REJECT
 DOMAIN-SUFFIX,meituan.yoga,REJECT
@@ -20,6 +21,7 @@ DOMAIN-SUFFIX,mads.meituan.com,REJECT
 DOMAIN-SUFFIX,dreport.meituan.net,REJECT
 
 [Map Local]
+# > 美团 & 美团外卖开屏及推广资源
 ^https?:\/\/wmapi\.meituan\.com\/api\/v7\/(openscreen|startpicture)\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 ^https?:\/\/(s3plus|flowplus)\.meituan\.net\/v\d\/\w+\/linglong\/\w+\.(gif|jpg|mp4) data-type=tiny-gif status-code=200
 ^https?:\/\/img\.meituan\.net\/bizad\/bizad_brandCpt_\d+\.jpg data-type=tiny-gif status-code=200
@@ -27,6 +29,7 @@ DOMAIN-SUFFIX,dreport.meituan.net,REJECT
 ^https?:\/\/s3plus\.meituan\.net\/ocean-blk-index\/index\/blk_conf_73\.json data-type=text data="{}" header="Content-Type:application/json" status-code=200
 ^https?:\/\/s3plus\.meituan\.net\/v1\/mss_\w+\/(brandcpt-vedio|waimai-alita)\/\w+\.zip$ data-type=text data="{}" status-code=200
 
+# > 美团订单详情页更多推荐
 ^https?:\/\/apimobile\.meituan\.com\/group\/v1\/recommend\/unity\/recommends data-type=text data="{}" header="Content-Type:application/json" status-code=200
 
 [MITM]
