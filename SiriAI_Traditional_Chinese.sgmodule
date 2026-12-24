@@ -1,0 +1,70 @@
+#!name=𝐒𝐢𝐫𝐢 𝐀𝐈 & 𝐓𝐫𝐚𝐝𝐢𝐭𝐢𝐨𝐧𝐚𝐥 𝐂𝐡𝐢𝐧𝐞𝐬𝐞
+#!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/SiriAI_Traditional_Chinese.sgmodule
+#!desc=仅面向不使用大陆简体中文 Siri、改为繁体中文（台湾）或英文以开启 iOS 27.3+ 玻璃球 Siri AI (Beta)（含仅改 RegionCode=LL 保留 CH/A 后缀）的场景。注意：若你使用大陆简体普通话 Siri 与普通话来电筛选，请勿启用本模块，改用简体版 SiriAI_Simplified_Chinese.sgmodule。
+#!author=Kianuni[https://github.com/Kianuni/AppleFlow]
+#!homepage=https://kianuni.github.io/AppleFlow/
+#!category= AppleFlow
+#!version=1.0.5
+#!date=2026-12-24
+#!arguments=Policy:𝐏𝐫𝐨𝐱𝐲
+#!arguments-desc=Policy：填写支持 UDP/QUIC 的低延迟美国策略组或节点名称（例如 PROXY、US）。
+
+[Rule]
+# 1. Siri AI (Beta) 繁体（台湾）/ 英文语音与种子接口（非大陆普通话 Siri 走代理）
+DOMAIN-SUFFIX,guzzoni.apple.com,{{{Policy}}}
+DOMAIN,seed.siri.apple.com,{{{Policy}}}
+DOMAIN,api-siri-prod.apple.com,{{{Policy}}}
+DOMAIN-SUFFIX,smoot.apple.com,{{{Policy}}}
+
+# 2. 保留 CH/A 后缀时的区域校验与 ChatGPT 扩展地区解锁补充域
+DOMAIN,gspe1-ssl.ls.apple.com,{{{Policy}}}
+DOMAIN,gs-loc-cn.apple.com,{{{Policy}}}
+DOMAIN,bag.itunes.apple.com,{{{Policy}}}
+DOMAIN-SUFFIX,smp-device-content.apple.com,{{{Policy}}}
+DOMAIN,wps.apple.com,{{{Policy}}}
+DOMAIN,ls.apple.com,{{{Policy}}}
+DOMAIN,setup.icloud.com,{{{Policy}}}
+
+# 3. Apple PCC 隐私云计算中继与外部 AI 扩展
+DOMAIN-SUFFIX,issuer.apple.com,{{{Policy}}}
+DOMAIN-SUFFIX,ropes.apple.com,{{{Policy}}}
+DOMAIN,mask-api.icloud.com,{{{Policy}}}
+DOMAIN,mask-api.fe2.apple-dns.net,{{{Policy}}}
+DOMAIN,mask.icloud.com,{{{Policy}}}
+DOMAIN,mask-h2.icloud.com,{{{Policy}}}
+DOMAIN,ss-cleanup-proxy-prod.us-east-1m.app.apple.com,{{{Policy}}}
+DOMAIN-SUFFIX,app.apple.com,{{{Policy}}}
+DOMAIN-SUFFIX,apple-relay.apple.com,{{{Policy}}}
+DOMAIN,apple-relay.mask.apple-dns.net,{{{Policy}}}
+DOMAIN-SUFFIX,apple-relay.cloudflare.com,{{{Policy}}}
+DOMAIN,apple-carry-relay.cloudflare.com,{{{Policy}}}
+DOMAIN-SUFFIX,apple-relay.fastly-edge.com,{{{Policy}}}
+DOMAIN-SUFFIX,apple-relay.akamaized.net,{{{Policy}}}
+DOMAIN-SUFFIX,cp4.cloudflare.com,{{{Policy}}}
+DOMAIN-SUFFIX,openai.com,{{{Policy}}}
+DOMAIN-SUFFIX,chatgpt.com,{{{Policy}}}
+DOMAIN-SUFFIX,chat.com,{{{Policy}}}
+DOMAIN-SUFFIX,sora.com,{{{Policy}}}
+DOMAIN-SUFFIX,oaistatic.com,{{{Policy}}}
+DOMAIN-SUFFIX,oaiusercontent.com,{{{Policy}}}
+DOMAIN-SUFFIX,oaistatsig.com,{{{Policy}}}
+DOMAIN-SUFFIX,openai.com.cdn.cloudflare.net,{{{Policy}}}
+DOMAIN,openai-api.arkoselabs.com,{{{Policy}}}
+DOMAIN-SUFFIX,chatgpt.livekit.cloud,{{{Policy}}}
+DOMAIN-SUFFIX,host.livekit.cloud,{{{Policy}}}
+DOMAIN-SUFFIX,turn.livekit.cloud,{{{Policy}}}
+DOMAIN,lens.google.com,{{{Policy}}}
+DOMAIN-SUFFIX,gemini.google.com,{{{Policy}}}
+DOMAIN,gemini.gstatic.com,{{{Policy}}}
+DOMAIN,generativelanguage.googleapis.com,{{{Policy}}}
+DOMAIN,proactivebackend-pa.googleapis.com,{{{Policy}}}
+DOMAIN,robinfrontend-pa.googleapis.com,{{{Policy}}}
+DOMAIN,aistudio.google.com,{{{Policy}}}
+DOMAIN,alkalimakersuite-pa.clients6.google.com,{{{Policy}}}
+DOMAIN-SUFFIX,deepmind.google,{{{Policy}}}
+DOMAIN-SUFFIX,anthropic.com,{{{Policy}}}
+DOMAIN-SUFFIX,claude.ai,{{{Policy}}}
+DOMAIN-SUFFIX,claude.com,{{{Policy}}}
+DOMAIN-SUFFIX,claudeusercontent.com,{{{Policy}}}
+DOMAIN-SUFFIX,x.ai,{{{Policy}}}
+DOMAIN-SUFFIX,grok.com,{{{Policy}}}
