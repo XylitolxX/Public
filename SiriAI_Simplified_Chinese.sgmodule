@@ -1,4 +1,4 @@
-#!name=𝐒𝐢𝐫𝐢 𝐀𝐈 & 𝐂𝐡𝐢𝐧𝐞𝐬𝐞 (𝐒𝐢𝐦𝐩𝐥𝐢𝐟𝐢𝐞𝐝)
+#!name=𝐒𝐢𝐫𝐢 𝐀𝐈 & 𝐒𝐢𝐦𝐩𝐥𝐢𝐟𝐢𝐞𝐝
 #!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/SiriAI_Simplified_Chinese.sgmodule
 #!desc=零 MitM 新一代 Apple 智能分流：锁定中文 Siri 与普通话来电筛选 (guzzoni) 真实 IP 直连，同时将 Apple Intelligence PCC 隐私云计算与区域准入置顶分流至指定美区策略组（默认 𝐏𝐫𝐨𝐱𝐲，可在模块参数中自定义）。
 #!author=Kianuni[https://github.com/Kianuni/AppleFlow]

@@ -1,4 +1,4 @@
-#!name=𝐒𝐢𝐫𝐢 𝐀𝐈 & 𝐂𝐡𝐢𝐧𝐞𝐬𝐞 (𝐓𝐫𝐚𝐝𝐢𝐭𝐢𝐨𝐧𝐚𝐥)
+#!name=𝐒𝐢𝐫𝐢 𝐀𝐈 & 𝐓𝐫𝐚𝐝𝐢𝐭𝐢𝐨𝐧𝐚𝐥
 #!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/SiriAI_Traditional_Chinese.sgmodule
 #!desc=仅面向不使用大陆简体中文 Siri、改为繁体中文（台湾）或英文以开启 iOS 27.3+ 玻璃球 Siri AI (Beta)（含仅改 RegionCode=LL 保留 CH/A 后缀）的场景。注意：若你使用大陆简体普通话 Siri 与普通话来电筛选，请勿启用本模块，改用简体版 SiriAI_Simplified_Chinese.sgmodule。
 #!author=Kianuni[https://github.com/Kianuni/AppleFlow]
