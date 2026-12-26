@@ -1,10 +1,11 @@
 #!name=𝐀𝐦𝐚𝐩 𝐀𝐝𝐆𝐮𝐚𝐫𝐝
-#!desc=v5：支持高德地图 17.06.0。主要功能：去除开屏广告及各类弹窗广告，精简首页、打车页和我的页面；探索页和导航、打车等正常功能不动。（镜像自 Hey-sayiwanna/Surge-Modules）
+#!desc=v6：支持高德地图 17.06.0。修复：Loon 上部分页面内容可能加载失败。（镜像自 Hey-sayiwanna/Surge-Modules）
 #!author=Hey-sayiwanna
 #!homepage=https://github.com/XylitolxX/Public
 #!category=Surge去广告
-#!date=2026-12-13
-#!version=4
+#!date=2026-12-25
+#!version=6
+#!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/Amap_AdGuard.sgmodule
 
 [Rule]
 # 启动提速：阿里内网地址（3D 小模型），外网永远连不上，每次启动挂两次、每次干等 10 秒 → 立刻拒绝
