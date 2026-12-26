@@ -1,0 +1,26 @@
+#!name=𝐃𝐮𝐚𝐥𝐒𝐮𝐛𝐬 𝐍𝐞𝐭𝐟𝐥𝐢𝐱 𝐌𝐚𝐜
+#!desc=Surge Mac 网页版 Netflix 增强及双语字幕（基于 DualSubs Netflix v0.6.1 改写法：Mac 参数语法、网页端字幕拦截、QUIC 阻断防绕过 MITM）
+#!openUrl=https://dualsubs.github.io/preferences/
+#!author=VirgilClyne (original), adapted for Surge Mac
+#!homepage=https://DualSubs.github.io/guide/netflix
+#!icon=https://github.com/DualSubs/Netflix/raw/main/src/assets/icon_rounded.png
+#!category=🍿️ DualSubs
+#!system=mac
+#!version=0.6.1.1
+#!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/DualSubs_Netflix_Mac.sgmodule
+#!arguments=Type:Translate,Languages0:AUTO,Languages1:ZH,Position:Forward,Vendor:Google,ShowOnly:false,Storage:PersistentStore,LogLevel:WARN
+#!arguments-desc=Type 字幕类型（Translate 翻译字幕）；Languages0 主语言（AUTO/ZH/ZH-HANS/ZH-HK/ZH-HANT/EN/ES/JA/KO/DE/FR/TR/KM）；Languages1 副语言（ZH/ZH-HANS/ZH-HK/ZH-HANT/EN/ES/JA/KO/DE/FR/TR/KM）；Position 主语言位置（Forward 上面/Reverse 下面）；Vendor 翻译服务（Google/Microsoft）；ShowOnly 只显示译文（true/false）；Storage 配置类型（Argument/PersistentStore/database）；LogLevel 日志等级（OFF/ERROR/WARN/INFO/DEBUG/ALL）。持久化配置（偏好面板/BoxJs）优先于此处参数。
+
+[Rule]
+AND,((DOMAIN-SUFFIX,oca.nflxvideo.net),(PROTOCOL,UDP)),REJECT
+
+[Map Local]
+^https:\/\/dualsubs\.github\.io\/api\/Netflix(?:\?.*)?$ data-type=file data="https://github.com/DualSubs/Netflix/releases/download/v0.6.1/DualSubs.Netflix.PreferencePanes.json" status-code=200 header="Content-Type:application/json; charset=utf-8|Cache-Control:no-store|X-PreferencePanes-Version:0.6.1"
+
+[Script]
+PreferencePanes.API = type=http-request, pattern=^https:\/\/dualsubs\.github\.io\/api\/(?:get|set|delete)(?:\?.*)?$, requires-body=1, max-size=65536, script-path=https://github.com/NSNanoCat/PreferencePanes/releases/latest/download/api.js
+DualSubs.Netflix.Translate.Subtitles.response = type=http-response, pattern=^https?:\/\/[^\/]+\.oca\.nflxvideo\.net\/\?o=\d+.*$, requires-body=1, script-path=https://github.com/DualSubs/Universal/releases/latest/download/Translate.response.bundle.js, argument=Type="{{{Type}}}"&Languages[0]="{{{Languages0}}}"&Languages[1]="{{{Languages1}}}"&Position="{{{Position}}}"&Vendor="{{{Vendor}}}"&ShowOnly="{{{ShowOnly}}}"&Storage="{{{Storage}}}"&LogLevel="{{{LogLevel}}}"
+
+[MITM]
+hostname = %APPEND% dualsubs.github.io, *.oca.nflxvideo.net
+tcp-connection = true
