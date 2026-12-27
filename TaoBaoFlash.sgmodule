@@ -6,6 +6,7 @@
 #!category=AdBlock
 #!date=2026-12-08
 #!version=20
+#!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/TaoBaoFlash.sgmodule
 
 [Rule]
 # 私有长连接与 QUIC：逼核心网关走 HTTPS（只拦这几个网关，不一刀切 ele.me）

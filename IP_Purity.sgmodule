@@ -4,6 +4,7 @@
 #!arguments=Proxy:DIRECT,MarkIP:true
 #!arguments-desc=Proxy: 选择策略组或节点，默认 DIRECT | MarkIP: IP 打码(true/false)，默认 true
 #!system=ios
+#!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/IP_Purity.sgmodule
 
 [Panel]
 𝐈𝐏 𝐂𝐥𝐞𝐚𝐧 𝐂𝐡𝐞𝐜𝐤 = script-name=IP-Pure, title=𝐈𝐏 𝐂𝐥𝐞𝐚𝐧 𝐂𝐡𝐞𝐜𝐤, content=刷新中…, style=info, update-interval=300

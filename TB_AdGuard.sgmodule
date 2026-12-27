@@ -5,6 +5,7 @@
 #!category=Surge去广告
 #!date=2026-12-19
 #!version=14
+#!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/TB_AdGuard.sgmodule
 
 [Rule]
 # 1. 逼淘宝核心接口走 HTTPS（只拦 taobao.com 的 QUIC，不碰图片 CDN）

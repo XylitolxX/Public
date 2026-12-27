@@ -6,6 +6,7 @@
 #!category=Surge去广告
 #!date=2026-12-17
 #!version=29
+#!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/TB_Instant.sgmodule
 
 [Rule]
 # 私有长连接与 QUIC：逼核心网关走 HTTPS（只拦这几个网关，不一刀切 ele.me）

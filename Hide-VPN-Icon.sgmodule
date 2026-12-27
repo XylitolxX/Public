@@ -1,6 +1,7 @@
 #!name=𝐇𝐢𝐝𝐞 𝐕𝐏𝐍 𝐈𝐜𝐨𝐧
 #!desc=隐藏VPN图标
 #!system=ios
+#!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/Hide-VPN-Icon.sgmodule
 
 [General]
 hide-vpn-icon = true

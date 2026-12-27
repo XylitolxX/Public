@@ -1,6 +1,7 @@
 #!name=𝐈𝐧𝐭𝐞𝐫𝐧𝐞𝐭 | 𝐒𝐩𝐞𝐞𝐝 𝐓𝐬𝐞𝐭
 #!desc=快速测试下行速率与延迟
 #!category=面板模块
+#!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/SPeedTest.sgmodule
 
 [Panel]
 𝐈𝐧𝐭𝐞𝐫𝐧𝐞𝐭 | 𝐒𝐩𝐞𝐞𝐝 𝐓𝐬𝐞𝐭 = script-name=𝐈𝐧𝐭𝐞𝐫𝐧𝐞𝐭 | 𝐒𝐩𝐞𝐞𝐝 𝐓𝐬𝐞𝐭,update-interval=-1

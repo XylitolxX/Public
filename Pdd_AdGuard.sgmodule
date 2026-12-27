@@ -7,6 +7,7 @@
 #!version=19
 #!arguments=脚本引擎:jsc
 #!arguments-desc=开关都在拼多多 App 里：个人中心 → 服务区最后一个「去广告设置」。\n脚本引擎：jsc=极速低内存（默认推荐），webview=兼容备用
+#!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/Pdd_AdGuard.sgmodule
 
 [Rule]
 # 阻断 QUIC 与 Titan 私有长连接 / WebSocket 隧道（含裸 IP /ngrtt/ 升级），强制个人中心、聊天页与首页接口回退标准 HTTPS
