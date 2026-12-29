@@ -1,6 +1,7 @@
 /*
  * Hey淘宝Global！ v9 —— 淘宝（地区选「全球」的国际版界面）去广告与加回淘宝闪购
  * 同一份脚本通用 Surge / Loon。
+ * v12（2026-12-29 本地补丁）：真机搜 mclaren 零结果，10.70.30 我的淘宝可能已不用 mclaren 接口名；改内容特征兜底——响应含 settingItems 就注入设置入口，含飞猪+淘金币图标排就注入去广告设置，不依赖接口名；pattern 另覆盖 bentley/upp.service.gateway/mp.ucp.forward.gateway 等网关代号。
  * v11（2026-12-29 本地补丁，适配淘宝 10.70.30 反推版，真机待验）：SSE trailer 的 x-bin-length 同步更新；NDJSON 逐行处理；我的淘宝按 hierarchyData/数组 hierarchy/pagebackContext 等新结构递归定位图标排注入入口；设置入口递归找 settingItems。
  * v10（2026-12-29 本地补丁，上游 Hey 尚未适配）：淘宝新版接口适配——reborn.mclaren 的 async/stream/pageback.stream、volvo.mytaobao、首页 newface.stream；响应为 SSE 流式时逐段拆 data JSON 处理再拼回，非 SSE 走原路径。
  * v9：搜索页「猜你想搜」可关（mtop.relationrecommend.wirelessrecommend.recommend 里 searchdoor 的 nt_hotsearch 一块），默认显示。
@@ -182,7 +183,7 @@ function heyGlobal() {
   function processResponseBody(body) {
 
     // 设置页入口：我的淘宝 → 设置（主页，mclaren.menue.get/general.view）最上面；递归找 settingItems 兼容新层级
-    if (/mtop\.taobao\.mclaren\.menue\.(?:get|general\.view)/.test(url)) {
+    if (/mtop\.taobao\.mclaren\.menue\.(?:get|general\.view)/.test(url) || body.indexOf('"settingItems"') >= 0) {
       let obj;
       try { obj = JSON.parse(body); } catch (_) { return null; }
       let items = null;
@@ -204,7 +205,7 @@ function heyGlobal() {
     }
 
     // 我的淘宝（reborn.mclaren 各变体、volvo.*）：递归定位图标排注入入口，删促销/推荐组件；兼容 data.data 组件表、hierarchyData、数组 hierarchy、pagebackContext
-    if (/mtop\.taobao\.(?:reborn\.mclaren(?:\.[a-z]+(?:\.[a-z]+)?)?|volvo\.[a-z.]+)\//.test(url)) {
+    if (/mtop\.taobao\.(?:reborn\.[a-z.]+|volvo\.[a-z.]+|bentley\.[a-z.]+|upp\.service\.gateway|mp\.ucp\.forward\.gateway)\//.test(url) || (body.indexOf("飞猪") >= 0 && body.indexOf("淘金币") >= 0 && /hierarchy|appModule|toolModule/.test(body))) {
       let obj;
       try { obj = JSON.parse(body); } catch (_) { return null; }
       const d = obj && obj.data;

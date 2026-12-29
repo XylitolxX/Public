@@ -4,7 +4,7 @@
 #!homepage=https://github.com/XylitolxX/Public
 #!category=Surge去广告
 #!date=2026-12-29
-#!version=16
+#!version=17
 #!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/TB_AdGuard.sgmodule
 
 [Rule]
@@ -62,11 +62,11 @@ AND,((IP-CIDR,163.181.0.0/16,no-resolve),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS))
 
 [Script]
 # 去广告设置页（我的淘宝 → 设置 → 去广告设置）
-TaobaoGlobal-Settings = type=http-request,pattern=^https?:\/\/guide-acs\.m\.taobao\.com\/heyglobal\/,requires-body=0,timeout=10,engine=webview,script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/TB_AdGuard.js?v=16,script-update-interval=3600
+TaobaoGlobal-Settings = type=http-request,pattern=^https?:\/\/guide-acs\.m\.taobao\.com\/heyglobal\/,requires-body=0,timeout=10,engine=webview,script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/TB_AdGuard.js?v=17,script-update-interval=3600
 # 购物车 / 订单列表 / 我的淘宝底部商品推荐、闪购频道红包条与悬浮红包：请求阶段本地回空，不下载
-TaobaoGlobal-Feeds = type=http-request,pattern=^https?:\/\/(?:(?:guide-|trade-)?acs\.m\.taobao\.com(?:\.[\w.-]+)?\/gw\/mtop\.(?:ovs\.compass\.cn\.page\.ultron\.get|taobao\.wireless\.home\.awesome\.recommend)|waimai-guide\.ele\.me\/gw\/mtop\.alsc\.upp\.tbet\.floatrodassetquery)\/,requires-body=1,max-size=262144,timeout=10,engine=webview,script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/TB_AdGuard.js?v=16,script-update-interval=3600
+TaobaoGlobal-Feeds = type=http-request,pattern=^https?:\/\/(?:(?:guide-|trade-)?acs\.m\.taobao\.com(?:\.[\w.-]+)?\/gw\/mtop\.(?:ovs\.compass\.cn\.page\.ultron\.get|taobao\.wireless\.home\.awesome\.recommend)|waimai-guide\.ele\.me\/gw\/mtop\.alsc\.upp\.tbet\.floatrodassetquery)\/,requires-body=1,max-size=262144,timeout=10,engine=webview,script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/TB_AdGuard.js?v=17,script-update-interval=3600
 # 首页（全球版）、我的淘宝、购物车、设置页入口
-TaobaoGlobal-Home = type=http-response,pattern=^https?:\/\/(?:guide-|trade-)?acs\.m\.taobao\.com(?:\.[\w.-]+)?\/gw\/mtop\.(?:taobao\.(?:wireless\.home\.newface\.(?:awesome|stream)\.(?:get|newget)|reborn\.mclaren(?:\.[a-z]+(?:\.[a-z]+)?)?|volvo\.[a-z.]+|mclaren\.menue\.(?:get|general\.view))|trade\.(?:query|update)\.bag|relationrecommend\.wirelessrecommend\.recommend)\/,requires-body=1,max-size=-1,timeout=15,engine=jsc,script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/TB_AdGuard.js?v=16,script-update-interval=3600
+TaobaoGlobal-Home = type=http-response,pattern=^https?:\/\/(?:guide-|trade-)?acs\.m\.taobao\.com(?:\.[\w.-]+)?\/gw\/mtop\.(?:taobao\.(?:wireless\.home\.newface\.(?:awesome|stream)\.(?:get|newget)|reborn\.[a-z.]+|volvo\.[a-z.]+|bentley\.[a-z.]+|upp\.service\.gateway|mp\.ucp\.forward\.gateway|mclaren\.menue\.(?:get|general\.view))|trade\.(?:query|update)\.bag|relationrecommend\.wirelessrecommend\.recommend)\/,requires-body=1,max-size=-1,timeout=15,engine=jsc,script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/TB_AdGuard.js?v=17,script-update-interval=3600
 
 [MITM]
 hostname = %APPEND% guide-acs.m.taobao.com, acs.m.taobao.com, trade-acs.m.taobao.com, waimai-guide.ele.me
