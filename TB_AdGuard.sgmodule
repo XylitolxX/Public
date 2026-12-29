@@ -1,14 +1,20 @@
 #!name=𝐓𝐁 𝐀𝐝𝐆𝐮𝐚𝐫𝐝
-#!desc=v18：10.70.30 真机搜不到 mclaren/volvo/mtop 页面数据请求，脚本改为 acs 系主机全路径内容特征兜底（响应含飞猪+淘金币图标排/settingItems 才处理），QUIC 仍拦截逼回退 HTTPS（Surge 无 HTTP/3 MITM 解密）；原支持淘宝 10.69.16，使用前必须在淘宝「我的淘宝 → 设置 → 国家与地区/语言/货币」把地区改成「全球」。优化：撤除国内大网段拦截，并将全球版图片裸 IP CDN（155.102/163.181）与 tao.co 直连防绕行代理慢节点，仅精准拦截关键单点裸 IP 与 AMDC 调度。自定义：「我的淘宝」订单下方「去广告设置」或「设置」最上方。（镜像自 Hey-sayiwanna/Surge-Modules）
+#!desc=v19：10.70.30 页面数据走 guide-acs QUIC、被拦不回退 HTTPS（v18 真机不行），整域拦截 guide-acs.m.taobao.com 逼淘宝 SDK 切 acs/trade-acs 镜像主机走 HTTPS，脚本再按内容特征注入去广告设置；风险：首页数据若也依赖 guide-acs 可能白屏/转圈，不行关模块或回退 v18（删规则段整域拦截行）；去广告设置页已迁到 acs.m.taobao.com/heyglobal/settings。v18：acs 系主机全路径内容特征兜底（响应含飞猪+淘金币图标排/settingItems 才处理），QUIC 仍拦截逼回退 HTTPS（Surge 无 HTTP/3 MITM 解密）；原支持淘宝 10.69.16，使用前必须在淘宝「我的淘宝 → 设置 → 国家与地区/语言/货币」把地区改成「全球」。优化：撤除国内大网段拦截，并将全球版图片裸 IP CDN（155.102/163.181）与 tao.co 直连防绕行代理慢节点，仅精准拦截关键单点裸 IP 与 AMDC 调度。自定义：「我的淘宝」订单下方「去广告设置」或「设置」最上方。（镜像自 Hey-sayiwanna/Surge-Modules）
 #!author=Hey-sayiwanna
 #!homepage=https://github.com/XylitolxX/Public
 #!category=Surge去广告
 #!date=2026-12-29
-#!version=18
+#!version=19
 #!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/TB_AdGuard.sgmodule
 
 [Rule]
-# 1. 逼淘宝核心接口走 HTTPS（只拦 taobao.com 的 QUIC，不碰图片 CDN）
+# 0. v19 整域拦截 guide-acs（用户已同意试）：10.70.30 页面数据走 guide-acs QUIC、被拦不回退 HTTPS，
+#    整域快速失败逼 SDK 切 acs/trade-acs 镜像主机走 HTTPS，脚本才有机会注入。REJECT-NO-DROP 对 UDP 回 ICMP、
+#    对 TCP 回 RST，永不升级丢包，SDK 能立刻感知失败切镜像；REJECT 会被频率限制升级为丢包、切镜像变等超时。
+#    pre-matching 在 DNS/握手阶段就拒，最先命中。trade-acs 不拦，留作镜像落点。
+#    回退方法：删掉下一行即回到 v18 行为。去广告设置页已迁 acs 主机，不受此行影响。
+DOMAIN,guide-acs.m.taobao.com,REJECT-NO-DROP,extended-matching,pre-matching
+# 1. 逼淘宝核心接口走 HTTPS（只拦 taobao.com 的 QUIC，不碰图片 CDN；guide-acs 那条已被上面整域行覆盖，保留无害，删整域行回退时自动恢复 v18 行为）
 AND,((DOMAIN-SUFFIX,taobao.com,extended-matching),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN,guide-acs.m.taobao.com,extended-matching),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
 AND,((DOMAIN,acs.m.taobao.com,extended-matching),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
@@ -64,11 +70,11 @@ AND,((IP-CIDR,163.181.0.0/16,no-resolve),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS))
 
 [Script]
 # 去广告设置页（我的淘宝 → 设置 → 去广告设置）
-TaobaoGlobal-Settings = type=http-request,pattern=^https?:\/\/guide-acs\.m\.taobao\.com\/heyglobal\/,requires-body=0,timeout=10,engine=webview,script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/TB_AdGuard.js?v=18,script-update-interval=3600
+TaobaoGlobal-Settings = type=http-request,pattern=^https?:\/\/(?:guide-)?acs\.m\.taobao\.com\/heyglobal\/,requires-body=0,timeout=10,engine=webview,script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/TB_AdGuard.js?v=19,script-update-interval=3600
 # 购物车 / 订单列表 / 我的淘宝底部商品推荐、闪购频道红包条与悬浮红包：请求阶段本地回空，不下载
-TaobaoGlobal-Feeds = type=http-request,pattern=^https?:\/\/(?:(?:guide-|trade-)?acs\.m\.taobao\.com(?:\.[\w.-]+)?\/gw\/mtop\.(?:ovs\.compass\.cn\.page\.ultron\.get|taobao\.wireless\.home\.awesome\.recommend)|waimai-guide\.ele\.me\/gw\/mtop\.alsc\.upp\.tbet\.floatrodassetquery)\/,requires-body=1,max-size=262144,timeout=10,engine=webview,script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/TB_AdGuard.js?v=18,script-update-interval=3600
+TaobaoGlobal-Feeds = type=http-request,pattern=^https?:\/\/(?:(?:guide-|trade-)?acs\.m\.taobao\.com(?:\.[\w.-]+)?\/gw\/mtop\.(?:ovs\.compass\.cn\.page\.ultron\.get|taobao\.wireless\.home\.awesome\.recommend)|waimai-guide\.ele\.me\/gw\/mtop\.alsc\.upp\.tbet\.floatrodassetquery)\/,requires-body=1,max-size=262144,timeout=10,engine=webview,script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/TB_AdGuard.js?v=19,script-update-interval=3600
 # 首页（全球版）、我的淘宝、购物车、设置页入口：10.70.30 页面数据接口名未知，acs 系主机全路径触发，JS 内按内容特征（飞猪+淘金币图标排/settingItems/已知接口名）决定处理，无特征立刻放行
-TaobaoGlobal-Home = type=http-response,pattern=^https?:\/\/(?:(?:guide-|trade-)?acs\.m\.taobao\.com(?:\.[\w.-]+)?|waimai-guide\.ele\.me)\/,requires-body=1,max-size=-1,timeout=15,engine=jsc,script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/TB_AdGuard.js?v=18,script-update-interval=3600
+TaobaoGlobal-Home = type=http-response,pattern=^https?:\/\/(?:(?:guide-|trade-)?acs\.m\.taobao\.com(?:\.[\w.-]+)?|waimai-guide\.ele\.me)\/,requires-body=1,max-size=-1,timeout=15,engine=jsc,script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/TB_AdGuard.js?v=19,script-update-interval=3600
 
 [MITM]
 hostname = %APPEND% guide-acs.m.taobao.com, acs.m.taobao.com, trade-acs.m.taobao.com, waimai-guide.ele.me

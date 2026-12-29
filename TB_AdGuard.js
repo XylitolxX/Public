@@ -1,6 +1,7 @@
 /*
  * Hey淘宝Global！ v9 —— 淘宝（地区选「全球」的国际版界面）去广告与加回淘宝闪购
  * 同一份脚本通用 Surge / Loon。
+ * v14（2026-12-29 本地补丁）：v18 真机不行，模块 v19 整域拦截 guide-acs 逼 SDK 切 acs/trade-acs 镜像走 HTTPS；去广告设置页 PAGE 由 guide-acs 迁到 acs.m.taobao.com/heyglobal/settings，避免被整域拦截掐死（设置处理按 /heyglobal/ 路径判断，逻辑不变）。
  * v13（2026-12-29 本地补丁）：真机清缓存冷启动搜 mtop 只有小接口、无页面数据大请求，guide/trade-acs QUIC 反复被拦；Surge 无 HTTP/3 MITM 解密，QUIC 只能拦下逼回退。模块 pattern 扩到 acs 系主机全路径，JS 加快速放行守卫（无内容特征不解析），我的淘宝结构放宽到根对象/title 嵌套位置。
  * v12（2026-12-29 本地补丁）：真机搜 mclaren 零结果，10.70.30 我的淘宝可能已不用 mclaren 接口名；改内容特征兜底——响应含 settingItems 就注入设置入口，含飞猪+淘金币图标排就注入去广告设置，不依赖接口名；pattern 另覆盖 bentley/upp.service.gateway/mp.ucp.forward.gateway 等网关代号。
  * v11（2026-12-29 本地补丁，适配淘宝 10.70.30 反推版，真机待验）：SSE trailer 的 x-bin-length 同步更新；NDJSON 逐行处理；我的淘宝按 hierarchyData/数组 hierarchy/pagebackContext 等新结构递归定位图标排注入入口；设置入口递归找 settingItems。
@@ -35,7 +36,7 @@ function heyGlobal() {
   const url = (typeof $request !== "undefined" && $request && $request.url) || "";
   const SET_KEY = "TaobaoGlobal_settings", POOL_KEY = "TaobaoGlobal_icon_pool", TAB_POOL_KEY = "TaobaoGlobal_tab_pool", MTB_POOL_KEY = "TaobaoGlobal_mtb_pool";
   const ADSET = "去广告设置", ADSET_ICON = "https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TaobaoGlobal/adset.png";
-  const PAGE = "https://guide-acs.m.taobao.com/heyglobal/settings";
+  const PAGE = "https://acs.m.taobao.com/heyglobal/settings";
   const rStore = (k) => { try { return $persistentStore.read(k); } catch (_) { return null; } };
   const wStore = (v, k) => { try { return $persistentStore.write(v, k); } catch (_) { return false; } };
   const echo = (status, type, body) => $done({ response: { status, headers: { "Content-Type": type, "Cache-Control": "no-store" }, body } });
