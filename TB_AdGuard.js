@@ -1,6 +1,7 @@
 /*
  * Hey淘宝Global！ v9 —— 淘宝（地区选「全球」的国际版界面）去广告与加回淘宝闪购
  * 同一份脚本通用 Surge / Loon。
+ * v13（2026-12-29 本地补丁）：真机清缓存冷启动搜 mtop 只有小接口、无页面数据大请求，guide/trade-acs QUIC 反复被拦；Surge 无 HTTP/3 MITM 解密，QUIC 只能拦下逼回退。模块 pattern 扩到 acs 系主机全路径，JS 加快速放行守卫（无内容特征不解析），我的淘宝结构放宽到根对象/title 嵌套位置。
  * v12（2026-12-29 本地补丁）：真机搜 mclaren 零结果，10.70.30 我的淘宝可能已不用 mclaren 接口名；改内容特征兜底——响应含 settingItems 就注入设置入口，含飞猪+淘金币图标排就注入去广告设置，不依赖接口名；pattern 另覆盖 bentley/upp.service.gateway/mp.ucp.forward.gateway 等网关代号。
  * v11（2026-12-29 本地补丁，适配淘宝 10.70.30 反推版，真机待验）：SSE trailer 的 x-bin-length 同步更新；NDJSON 逐行处理；我的淘宝按 hierarchyData/数组 hierarchy/pagebackContext 等新结构递归定位图标排注入入口；设置入口递归找 settingItems。
  * v10（2026-12-29 本地补丁，上游 Hey 尚未适配）：淘宝新版接口适配——reborn.mclaren 的 async/stream/pageback.stream、volvo.mytaobao、首页 newface.stream；响应为 SSE 流式时逐段拆 data JSON 处理再拼回，非 SSE 走原路径。
@@ -181,6 +182,8 @@ function heyGlobal() {
   }
   // 单包 JSON 响应处理（旧版整包、以及 SSE 每段 data）；返回新 body，无变化返回 null
   function processResponseBody(body) {
+    // 快速放行：全路径触发后绝大多数是小接口，无内容特征且非已知接口名直接放行不解析
+    if (!/mtop\.(?:taobao|trade|relationrecommend)\./.test(url) && body.indexOf('"settingItems"') < 0 && !(body.indexOf("飞猪") >= 0 && body.indexOf("淘金币") >= 0)) return null;
 
     // 设置页入口：我的淘宝 → 设置（主页，mclaren.menue.get/general.view）最上面；递归找 settingItems 兼容新层级
     if (/mtop\.taobao\.mclaren\.menue\.(?:get|general\.view)/.test(url) || body.indexOf('"settingItems"') >= 0) {
@@ -208,13 +211,13 @@ function heyGlobal() {
     if (/mtop\.taobao\.(?:reborn\.[a-z.]+|volvo\.[a-z.]+|bentley\.[a-z.]+|upp\.service\.gateway|mp\.ucp\.forward\.gateway)\//.test(url) || (body.indexOf("飞猪") >= 0 && body.indexOf("淘金币") >= 0 && /hierarchy|appModule|toolModule/.test(body))) {
       let obj;
       try { obj = JSON.parse(body); } catch (_) { return null; }
-      const d = obj && obj.data;
+      const d = obj && (obj.data && typeof obj.data === "object" ? obj.data : obj);
       if (!d || typeof d !== "object") return null;
       const cfg = getCfg();
       let ch = 0;
       const mine = { eventCode: "heyAdSet_0", spm: "a2141.7631743.999.99", bizCode: "heyAdSet", icon: ADSET_ICON, title: ADSET, url: PAGE, utParam: {} };
       const mineEv = [{ tag: "openUrl", type: "openUrl", fields: { pageType: "H5", method: "GET", url: PAGE } }];
-      const tOf = (it) => String((it && it.title) || "").trim();
+      const tOf = (it) => String((it && (it.title || (it.content && it.content.title) || (it.fields && it.fields.title))) || "").trim();
       const ICON_TITLES = ["飞猪", "淘金币", "Bonus", "短剧", "AI陪你逛", "AI 陪你逛"];
       const unwrap = (g) => (g && typeof g === "object" ? (g["0"] && typeof g["0"] === "object" ? g["0"] : g) : null);
       const isIconRow = (arr) => Array.isArray(arr) && arr.length >= 2 && arr.map(unwrap).filter((it) => it && ICON_TITLES.indexOf(tOf(it)) >= 0).length >= 2;
@@ -249,7 +252,7 @@ function heyGlobal() {
 
       // 组件表集合：data.data / hierarchyData / data 本身 / container.data
       const maps = [];
-      [d.data, d.hierarchyData, d, d.container && d.container.data].forEach((m) => { if (m && typeof m === "object" && !Array.isArray(m) && maps.indexOf(m) < 0) maps.push(m); });
+      [d.data, d.hierarchyData, d, d.hierarchy, d.container && d.container.data].forEach((m) => { if (m && typeof m === "object" && !Array.isArray(m) && maps.indexOf(m) < 0) maps.push(m); });
       const dropNames = new Set();
       const DROP_RE = /promotioncard|newbanner|guessyoulike|secScreen|secondfloor|basementtip|gameepoch/i;
       for (const dm of maps) {
