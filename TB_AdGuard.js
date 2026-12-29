@@ -1,11 +1,6 @@
 /*
  * Hey淘宝Global！ v9 —— 淘宝（地区选「全球」的国际版界面）去广告与加回淘宝闪购
  * 同一份脚本通用 Surge / Loon。
- * v14（2026-12-29 本地补丁）：v18 真机不行，模块 v19 整域拦截 guide-acs 逼 SDK 切 acs/trade-acs 镜像走 HTTPS；去广告设置页 PAGE 由 guide-acs 迁到 acs.m.taobao.com/heyglobal/settings，避免被整域拦截掐死（设置处理按 /heyglobal/ 路径判断，逻辑不变）。
- * v13（2026-12-29 本地补丁）：真机清缓存冷启动搜 mtop 只有小接口、无页面数据大请求，guide/trade-acs QUIC 反复被拦；Surge 无 HTTP/3 MITM 解密，QUIC 只能拦下逼回退。模块 pattern 扩到 acs 系主机全路径，JS 加快速放行守卫（无内容特征不解析），我的淘宝结构放宽到根对象/title 嵌套位置。
- * v12（2026-12-29 本地补丁）：真机搜 mclaren 零结果，10.70.30 我的淘宝可能已不用 mclaren 接口名；改内容特征兜底——响应含 settingItems 就注入设置入口，含飞猪+淘金币图标排就注入去广告设置，不依赖接口名；pattern 另覆盖 bentley/upp.service.gateway/mp.ucp.forward.gateway 等网关代号。
- * v11（2026-12-29 本地补丁，适配淘宝 10.70.30 反推版，真机待验）：SSE trailer 的 x-bin-length 同步更新；NDJSON 逐行处理；我的淘宝按 hierarchyData/数组 hierarchy/pagebackContext 等新结构递归定位图标排注入入口；设置入口递归找 settingItems。
- * v10（2026-12-29 本地补丁，上游 Hey 尚未适配）：淘宝新版接口适配——reborn.mclaren 的 async/stream/pageback.stream、volvo.mytaobao、首页 newface.stream；响应为 SSE 流式时逐段拆 data JSON 处理再拼回，非 SSE 走原路径。
  * v9：搜索页「猜你想搜」可关（mtop.relationrecommend.wirelessrecommend.recommend 里 searchdoor 的 nt_hotsearch 一块），默认显示。
  * v8：修我的淘宝那排图标点错：这排图标点哪个，App 不看图标自己的 eventCode，而是按位置去找 open0_0、open1_0…；
  *     v6 在最前面插入「去广告设置」后整排错位一格（点「去广告设置」打开飞猪），自选换顺序后也会错。现在按最终位置重新编号。
@@ -36,7 +31,7 @@ function heyGlobal() {
   const url = (typeof $request !== "undefined" && $request && $request.url) || "";
   const SET_KEY = "TaobaoGlobal_settings", POOL_KEY = "TaobaoGlobal_icon_pool", TAB_POOL_KEY = "TaobaoGlobal_tab_pool", MTB_POOL_KEY = "TaobaoGlobal_mtb_pool";
   const ADSET = "去广告设置", ADSET_ICON = "https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TaobaoGlobal/adset.png";
-  const PAGE = "https://acs.m.taobao.com/heyglobal/settings";
+  const PAGE = "https://guide-acs.m.taobao.com/heyglobal/settings";
   const rStore = (k) => { try { return $persistentStore.read(k); } catch (_) { return null; } };
   const wStore = (v, k) => { try { return $persistentStore.write(v, k); } catch (_) { return false; } };
   const echo = (status, type, body) => $done({ response: { status, headers: { "Content-Type": type, "Cache-Control": "no-store" }, body } });
@@ -123,116 +118,56 @@ function heyGlobal() {
   }
 
   // ───────────── 响应阶段 ─────────────
-  let body = $response && $response.body;
-  if (body && typeof body !== "string" && typeof body.length === "number") { try { body = new TextDecoder("utf-8").decode(new Uint8Array(body)); } catch (_) { body = null; } }
+  const body = $response && $response.body;
   if (!body || typeof body !== "string") return $done({});
-  let outBody = null;
-  try { outBody = isSSEBody(body) ? processSSEBody(body) : (isNDJSONBody(body) ? processNDJSONBody(body) : processResponseBody(body)); } catch (_) { outBody = null; }
-  return outBody != null && outBody !== body ? $done({ body: outBody }) : $done({});
 
-  // 新版 stream 接口返回 SSE（id:/event:/data: 分段）；逐段拆 data 的 JSON 喂现有处理器，改完拼回原格式
-  function isSSEBody(text) {
-    return /^id:/.test(text) || /^(?:event|data):/.test(text) || /\r?\n(?:event|data):/.test(text);
-  }
-  function processSSEBody(text) {
-    let changed = false;
-    const parts = text.split(/(\r?\n\r?\n)/);
-    for (let i = 0; i < parts.length; i += 2) {
-      const block = parts[i];
-      if (!block) continue;
-      const eol = block.indexOf("\r\n") >= 0 ? "\r\n" : "\n";
-      const lines = block.split(/\r?\n/);
-      const dataIdx = [];
-      lines.forEach((l, idx) => { if (l.indexOf("data:") === 0) dataIdx.push(idx); });
-      if (!dataIdx.length) continue;
-      const payload = dataIdx.map((idx) => lines[idx].slice(5).replace(/^ /, "")).join("\n");
-      let next = null;
-      try { next = processResponseBody(payload); } catch (_) { next = null; }
-      if (next == null || next === payload) continue;
-      const kept = [];
-      lines.forEach((l, idx) => {
-        if (idx === dataIdx[0]) kept.push("data: " + next);
-        else if (dataIdx.indexOf(idx) < 0) kept.push(l);
-      });
-      parts[i] = kept.join(eol);
-      changed = true;
-    }
-    if (!changed) return null;
-    // SSE trailer 段带 x-bin-length（trailer 之前内容的字节数），改过 body 必须同步，否则 App 校验不过整段丢弃
-    for (let i = 0; i < parts.length; i += 2) {
-      if (!/event:\s*trailer/.test(parts[i])) continue;
-      const before = parts.slice(0, i).join("");
-      parts[i] = parts[i].replace(/("x-bin-length"\s*:\s*")\d+(")/, "$1" + utf8Len(before) + "$2")
-                         .replace(/("x-bin-length"\s*:\s*)\d+/, "$1" + utf8Len(before));
-    }
-    return parts.join("");
+  // 设置页入口：我的淘宝 → 设置（主页，mclaren.menue.get）最上面
+  if (/mtop\.taobao\.mclaren\.menue\.get/.test(url)) {
+    let obj;
+    try { obj = JSON.parse(body); } catch (_) { return $done({}); }
+    const items = obj && obj.data && obj.data.settingItems;
+    if (!Array.isArray(items) || items.some((g) => g && Array.isArray(g.items) && g.items.some((it) => it && it.key === "hey_global"))) return $done({});
+    items.unshift({
+      groupTitle: "去广告",
+      items: [{
+        key: "hey_global", style: "linkStyle", title: "去广告设置",
+        subTitle: "首页、购物车、我的淘宝，也能跳到淘宝闪购的设置",
+        showRedPoint: "false", linkStyle: { url: PAGE }
+      }]
+    });
+    return $done({ body: JSON.stringify(obj) });
   }
 
-
-  function utf8Len(t) { let n = 0; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); n += c < 128 ? 1 : c < 2048 ? 2 : (c >= 55296 && c <= 56319) ? 4 : 3; if (c >= 55296 && c <= 56319) i++; } return n; }
-  function isNDJSONBody(text) { const ls = text.split(/\r?\n/).filter((l) => l.trim()); return ls.length > 1 && ls.every((l) => /^\s*\{/.test(l)); }
-  function processNDJSONBody(text) {
-    let changed = false;
-    const out = text.split(/(\r?\n)/).map((part) => {
-      if (!/^\s*\{/.test(part)) return part;
-      let next = null; try { next = processResponseBody(part); } catch (_) {}
-      if (next != null && next !== part) { changed = true; return next; }
-      return part;
-    }).join("");
-    return changed ? out : null;
-  }
-  // 单包 JSON 响应处理（旧版整包、以及 SSE 每段 data）；返回新 body，无变化返回 null
-  function processResponseBody(body) {
-    // 快速放行：全路径触发后绝大多数是小接口，无内容特征且非已知接口名直接放行不解析
-    if (!/mtop\.(?:taobao|trade|relationrecommend)\./.test(url) && body.indexOf('"settingItems"') < 0 && !(body.indexOf("飞猪") >= 0 && body.indexOf("淘金币") >= 0)) return null;
-
-    // 设置页入口：我的淘宝 → 设置（主页，mclaren.menue.get/general.view）最上面；递归找 settingItems 兼容新层级
-    if (/mtop\.taobao\.mclaren\.menue\.(?:get|general\.view)/.test(url) || body.indexOf('"settingItems"') >= 0) {
-      let obj;
-      try { obj = JSON.parse(body); } catch (_) { return null; }
-      let items = null;
-      (function walk(o, dep) {
-        if (items || !o || typeof o !== "object" || dep > 12) return;
-        if (Array.isArray(o.settingItems)) { items = o.settingItems; return; }
-        for (const k in o) walk(o[k], dep + 1);
-      })(obj, 0);
-      if (!items || items.some((g) => g && Array.isArray(g.items) && g.items.some((it) => it && it.key === "hey_global"))) return null;
-      items.unshift({
-        groupTitle: "去广告",
-        items: [{
-          key: "hey_global", style: "linkStyle", title: "去广告设置",
-          subTitle: "首页、购物车、我的淘宝，也能跳到淘宝闪购的设置",
-          showRedPoint: "false", linkStyle: { url: PAGE }
-        }]
-      });
-      return JSON.stringify(obj);
-    }
-
-    // 我的淘宝（reborn.mclaren 各变体、volvo.*）：递归定位图标排注入入口，删促销/推荐组件；兼容 data.data 组件表、hierarchyData、数组 hierarchy、pagebackContext
-    if (/mtop\.taobao\.(?:reborn\.[a-z.]+|volvo\.[a-z.]+|bentley\.[a-z.]+|upp\.service\.gateway|mp\.ucp\.forward\.gateway)\//.test(url) || (body.indexOf("飞猪") >= 0 && body.indexOf("淘金币") >= 0 && /hierarchy|appModule|toolModule/.test(body))) {
-      let obj;
-      try { obj = JSON.parse(body); } catch (_) { return null; }
-      const d = obj && (obj.data && typeof obj.data === "object" ? obj.data : obj);
-      if (!d || typeof d !== "object") return null;
-      const cfg = getCfg();
-      let ch = 0;
-      const mine = { eventCode: "heyAdSet_0", spm: "a2141.7631743.999.99", bizCode: "heyAdSet", icon: ADSET_ICON, title: ADSET, url: PAGE, utParam: {} };
-      const mineEv = [{ tag: "openUrl", type: "openUrl", fields: { pageType: "H5", method: "GET", url: PAGE } }];
-      const tOf = (it) => String((it && (it.title || (it.content && it.content.title) || (it.fields && it.fields.title))) || "").trim();
-      const ICON_TITLES = ["飞猪", "淘金币", "Bonus", "短剧", "AI陪你逛", "AI 陪你逛"];
-      const unwrap = (g) => (g && typeof g === "object" ? (g["0"] && typeof g["0"] === "object" ? g["0"] : g) : null);
-      const isIconRow = (arr) => Array.isArray(arr) && arr.length >= 2 && arr.map(unwrap).filter((it) => it && ICON_TITLES.indexOf(tOf(it)) >= 0).length >= 2;
-
-      function injectIntoList(holder, key) {
-        const arr = holder[key];
-        const wrapped = arr.some((g) => g && g["0"] && typeof g["0"] === "object");
-        const items = arr.map(unwrap).filter((x) => x && typeof x === "object");
+  // 我的淘宝第一屏（reborn.mclaren）与返回时的局部刷新（reborn.mclaren.pageback）
+  if (/mtop\.taobao\.reborn\.mclaren(?:\.pageback)?\//.test(url)) {
+    let obj;
+    try { obj = JSON.parse(body); } catch (_) { return $done({}); }
+    const d = obj && obj.data;
+    // 第一屏：data.data 是组件表、data.hierarchy 是排版；返回时的局部刷新：data 直接就是组件表
+    const dm = d && (d.hierarchy || d.container) ? d.data : d;
+    if (!dm || typeof dm !== "object") return $done({});
+    const cfg = getCfg(), drop = [];
+    let ch = 0;
+    for (const k of Object.keys(dm)) {
+      if (!dm[k] || typeof dm[k] !== "object") continue;
+      const tag = String(dm[k].tag || k.replace(/_\d+$/, ""));
+      if (/^(?:promotionCardModule|newBannerModule)/.test(tag)) drop.push(k);
+      else if (/^appModule/.test(tag) && dm[k] && dm[k].fields && Array.isArray(dm[k].fields.list)) {
+        if (cfg.mtb_mode === "none") { drop.push(k); continue; }
+        const am = dm[k], ev = am.events && typeof am.events === "object" ? am.events : (am.events = {});
+        const items = am.fields.list.map((g) => (g && g["0"]) || null).filter((x) => x && typeof x === "object");
+        const tOf = (it) => String(it.title || "").trim();
         try {
           const pool = JSON.parse(rStore(MTB_POOL_KEY) || "[]"), seen = Array.isArray(pool) ? pool.slice() : [];
           let dirty = false;
           for (const it of items) { const t = tOf(it); if (t && t !== ADSET && seen.indexOf(t) < 0) { seen.push(t); dirty = true; } }
           if (dirty) wStore(JSON.stringify(seen.slice(-40)), MTB_POOL_KEY);
         } catch (_) {}
+        const mine = { eventCode: "heyAdSet_0", spm: "a2141.7631743.999.99", bizCode: "heyAdSet", icon: ADSET_ICON, title: ADSET, url: PAGE, utParam: {} };
+        const mineEv = [{ tag: "openUrl", type: "openUrl", fields: { pageType: "H5", method: "GET", url: PAGE } }];
+        // 先按图标原来的 eventCode 记下各自的点击事件，最后按位置重新编号（App 点第 i 个图标就执行 open{i}_0）
+        const evOf = new Map();
+        for (const it of items) { const c = it.eventCode; if (c && Array.isArray(ev[c])) evOf.set(it, ev[c]); }
         const base = items.filter((it) => it.bizCode !== "heyAdSet");
         let keep;
         if (cfg.mtb_mode === "custom") {
@@ -241,251 +176,207 @@ function heyGlobal() {
             const hit = name === ADSET ? mine : base.find((it) => tOf(it) === name);
             if (hit && keep.indexOf(hit) < 0) keep.push(hit);
           }
-          if (!keep.length) return false;
+          if (!keep.length) { drop.push(k); continue; }
         } else keep = [mine].concat(base);
-        holder[key] = keep.map((it, i) => {
-          if (it.eventCode !== undefined || it === mine) it.eventCode = "open" + i + "_0";
-          if (it.index !== undefined || it === mine) it.index = String(i);
-          return wrapped ? { "0": it } : it;
+        for (const key of Object.keys(ev)) if (/^open\d+_0$/.test(key) || key === "heyAdSet_0") delete ev[key];
+        am.fields.list = keep.map((it, i) => {
+          const code = "open" + i + "_0", evs = it === mine ? mineEv : evOf.get(it);
+          it.eventCode = code; it.index = String(i);
+          if (evs) ev[code] = evs;
+          return { "0": it };
         });
-        return true;
+        ch++;
       }
-
-      // 组件表集合：data.data / hierarchyData / data 本身 / container.data
-      const maps = [];
-      [d.data, d.hierarchyData, d, d.hierarchy, d.container && d.container.data].forEach((m) => { if (m && typeof m === "object" && !Array.isArray(m) && maps.indexOf(m) < 0) maps.push(m); });
-      const dropNames = new Set();
-      const DROP_RE = /promotioncard|newbanner|guessyoulike|secScreen|secondfloor|basementtip|gameepoch/i;
-      for (const dm of maps) {
-        for (const k of Object.keys(dm)) {
-          const v = dm[k];
-          if (!v || typeof v !== "object") continue;
-          const tag = String(v.tag || k.replace(/_\d+$/, ""));
-          if (DROP_RE.test(tag) || DROP_RE.test(k)) { delete dm[k]; dropNames.add(k); ch++; continue; }
-          // 图标排：fields.list 或任意以飞猪/淘金币等标题命中的数组
-          const lists = [];
-          if (v.fields && Array.isArray(v.fields.list)) lists.push([v.fields, "list"]);
-          if (Array.isArray(v.list)) lists.push([v, "list"]);
-          if (Array.isArray(v.items)) lists.push([v, "items"]);
-          for (const [holder, key] of lists) {
-            if (!isIconRow(holder[key]) && !/^appModule/.test(tag)) continue;
-            if (cfg.mtb_mode === "none") { delete dm[k]; dropNames.add(k); ch++; break; }
-            const ev = v.events && typeof v.events === "object" ? v.events : null;
-            const evOf = new Map();
-            if (ev) holder[key].map(unwrap).forEach((it) => { if (it && it.eventCode && Array.isArray(ev[it.eventCode])) evOf.set(it, ev[it.eventCode]); });
-            if (injectIntoList(holder, key)) {
-              ch++;
-              if (ev) {
-                for (const ek of Object.keys(ev)) if (/^open\d+_0$/.test(ek) || ek === "heyAdSet_0") delete ev[ek];
-                holder[key].map(unwrap).forEach((it, i) => { const evs = it === mine ? mineEv : evOf.get(it); if (evs) ev["open" + i + "_0"] = evs; });
-              }
-            }
-            break;
-          }
-        }
-      }
-      // hierarchy 数组形态：删被丢组件名
-      if (Array.isArray(d.hierarchy) && dropNames.size) {
-        const before = JSON.stringify(d.hierarchy).length;
-        d.hierarchy = d.hierarchy.map((g) => Array.isArray(g) ? g.filter((m) => !dropNames.has(typeof m === "string" ? m : (m && (m.moduleName || m.name)))) : g)
-          .filter((g) => !dropNames.has(typeof g === "string" ? g : (g && (g.moduleName || g.name))) && !(Array.isArray(g) && !g.length));
-        if (JSON.stringify(d.hierarchy).length !== before) ch++;
-      }
-      if (d.pagebackContext && Array.isArray(d.pagebackContext.components) && dropNames.size) {
-        const b = d.pagebackContext.components.length;
-        d.pagebackContext.components = d.pagebackContext.components.filter((c) => !dropNames.has(typeof c === "string" ? c : (c && (c.moduleName || c.name))));
-        if (d.pagebackContext.components.length !== b) ch++;
-      }
-      const st = d.hierarchy && d.hierarchy.structure;
-      if (st && typeof st === "object" && dropNames.size) for (const pk of Object.keys(st)) {
-        if (Array.isArray(st[pk])) st[pk] = st[pk].filter((x) => !dropNames.has(x));
-        if (dropNames.has(pk)) delete st[pk];
-      }
-      if (d.global && typeof d.global === "object") for (const gk of ["secScreen", "secondFloor", "basement", "basementConfig"]) if (gk in d.global) { delete d.global[gk]; ch++; }
-      return ch ? JSON.stringify(obj) : null;
     }
-
-    // 搜索页（点搜索框进去那一页）：「猜你想搜」，开关关掉才动
-    if (/mtop\.relationrecommend\.wirelessrecommend\.recommend\//.test(url)) {
-      if (body.indexOf('"searchdoor"') < 0 || body.indexOf("nt_hotsearch") < 0 || getCfg().hotsearch) return null;
-      let obj;
-      try { obj = JSON.parse(body); } catch (_) { return null; }
-      const rs = obj && obj.data && obj.data.result;
-      let ch = 0;
-      if (Array.isArray(rs)) for (const r of rs) {
-        if (!r || !Array.isArray(r.searchdoor)) continue;
-        const b = r.searchdoor.filter((x) => !(x && (x.traceBizType === "nt_hotsearch" || x.from === "nt_hotsearch" || x.module === "mainSearchFind")));
-        if (b.length !== r.searchdoor.length) { r.searchdoor = b; ch++; }
-      }
-      return ch ? JSON.stringify(obj) : null;
+    for (const k of drop) delete dm[k];
+    const st = d.hierarchy && d.hierarchy.structure;
+    if (st && typeof st === "object") for (const pk of Object.keys(st)) {
+      if (Array.isArray(st[pk])) { const b = st[pk].filter((x) => drop.indexOf(x) < 0); if (b.length !== st[pk].length) { st[pk] = b; ch++; } }
     }
-
-    // 购物车：底部「加购商品降价啦」条、可选的「消费券待使用」提醒条
-    if (/mtop\.trade\.(?:query|update)\.bag\//.test(url)) {
-      if (body.indexOf("cartTimePromotion") < 0 && body.indexOf("topAdBanner") < 0) return null;
-      let obj;
-      try { obj = JSON.parse(body); } catch (_) { return null; }
-      const d = obj && obj.data, dm = d && d.data;
-      if (!dm || typeof dm !== "object") return null;
-      const cfg = getCfg(), drop = [];
-      let ch = 0;
-      for (const k of Object.keys(dm)) {
-        const tag = String((dm[k] && dm[k].tag) || "");
-        if (tag === "cartTimePromotion") drop.push(k);
-        else if (tag === "topAdBanner" && !cfg.cart_coupon) drop.push(k);
-      }
-      // linkage.input 里的组件（比如底部降价条）结算、勾选时客户端要回传：数据留着，只从排版里拿掉，不显示
-      const inp = (d.linkage && Array.isArray(d.linkage.input)) ? d.linkage.input : [];
-      for (const k of drop) if (inp.indexOf(k) < 0) delete dm[k];
-      const st = d.hierarchy && d.hierarchy.structure;
-      if (st && typeof st === "object" && drop.length) for (const pk of Object.keys(st)) {
-        if (Array.isArray(st[pk])) { const b = st[pk].filter((x) => drop.indexOf(x) < 0); if (b.length !== st[pk].length) st[pk] = b; }
-      }
-      return ch || drop.length ? JSON.stringify(obj) : null;
-    }
-
-    // 首页：只处理全球版（容器名带 _intl）
-    if (!/newface\.(?:awesome|stream)\.(?:get|newget)/.test(url) || (body.indexOf("_intl") < 0 && body.indexOf("intl") < 0)) return null;
-    let obj;
-    try { obj = JSON.parse(body); } catch (_) { return null; }
-    const cs = obj && obj.data && obj.data.containers;
-    if (!cs || typeof cs !== "object") return null;
-    const cfg = getCfg();
-    const CODE = "hey_shangou";
-    const CHANNEL_INFO = "%7B%22channel%22%3A%22miniapp%22%2C%22subChannel%22%3A%22miniapp.taobao%22%2C%22subSubChannel%22%3A%22miniapp.taobao.et%22%7D";
-    const TAB_URL = "https://tb.ele.me/app/TBTakeout/et-home/home?wh_weex=true&weex_mode=dom&tms_force=true&from=miniapp.taobao&channelInfo=" + CHANNEL_INFO + "&alsc_exsrc=ES0006258436&wx_snapshot_key=wx-etHome-cache";
-
-    const numKeys = (d) => Object.keys(d).filter((k) => /^\d+$/.test(k)).sort((x, y) => x - y);
-    const collect = (root, test) => {
-      const out = [], stack = [[root, 0]];
-      while (stack.length) {
-        const [o, dep] = stack.pop();
-        if (!o || typeof o !== "object" || dep > 40) continue;
-        if (test(o)) out.push(o);
-        for (const k in o) { const v = o[k]; if (v && typeof v === "object") stack.push([v, dep + 1]); }
-      }
-      return out;
-    };
-    let changed = 0;
-
-    // 顶栏频道：subSection.tabBar.item = {"0":推荐,"1":穿搭,...}。全部显示 = 推荐后面加闪购；自选 = 推荐 + 点选的频道（按点选顺序）
-    function fixTabs(container) {
-      collect(container, (o) => o.tabBar && o.tabBar.item && typeof o.tabBar.item === "object" && !Array.isArray(o.tabBar.item)).forEach((o) => {
-        const items = o.tabBar.item, ks = numKeys(items);
-        if (!ks.length) return;
-        const orig = ks.map((k) => items[k]);
-        const titleOf = (it) => String((it && it.content && it.content.title) || "").trim();
-        const isHome = (it) => { const c = (it && it.content) || {}; return c.title === "推荐" || c.bizCode === "tab_tuijian" || c.bizCode === "tuijian"; };
-        // 记下见过的频道名，给设置页当候选
-        try {
-          const pool = JSON.parse(rStore(TAB_POOL_KEY) || "[]"), seen = Array.isArray(pool) ? pool.slice() : [];
-          let dirty = false;
-          for (const it of orig) { const t = titleOf(it); if (t && t !== "推荐" && t !== "闪购" && seen.indexOf(t) < 0) { seen.push(t); dirty = true; } }
-          if (dirty) wStore(JSON.stringify(seen.slice(-40)), TAB_POOL_KEY);
-        } catch (_) {}
-        let arr = orig.slice();
-        const wantShangou = cfg.tab_mode !== "custom" || cfg.tab_list.indexOf("闪购") >= 0;
-        if (wantShangou && !arr.some((it) => { const c = it && it.content; return c && (c.bizCode === CODE || c.title === "闪购"); })) {
-          const tpl = arr[arr.length > 1 ? 1 : 0];
-          if (tpl && tpl.content && tpl.content.title) {
-            const it = JSON.parse(JSON.stringify(tpl)), c = it.content;
-            c.title = "闪购"; c.selectTitle = "闪购"; c.bizCode = CODE; c.scm = CODE; c.bgImage = "";
-            // 每个频道的 type 必须独一份，客户端按它找页面
-            if (typeof c.type === "string") c.type = /_\d+$/.test(c.type) ? c.type.replace(/_\d+$/, "_88") : c.type + "_88";
-            c.targetUrl = TAB_URL;
-            it.itemBizCode = CODE;
-            it.targetUrl = TAB_URL + "&spm=a2141.8294655.dxnewallsearchbar.1_" + CODE;
-            for (const p of [it.clickParam, it.exposureParam]) {
-              if (p && p.args && typeof p.args.spm === "string") p.args.spm = p.args.spm.replace(/\.[^.]*$/, ".1_" + CODE);
-              if (p && p.args && "nIds" in p.args) p.args.nIds = CODE;
-              if (p && "itemId" in p) p.itemId = CODE;
-            }
-            let pos = 1;
-            arr.forEach((x, i) => { if (isHome(x)) pos = i + 1; });
-            arr.splice(Math.min(pos, arr.length), 0, it);
-          }
-        }
-        if (cfg.tab_mode === "custom") {
-          const home = arr.filter(isHome), out = home.slice();
-          for (const name of cfg.tab_list) {
-            const hit = arr.find((it) => !isHome(it) && titleOf(it) === name && out.indexOf(it) < 0);
-            if (hit) out.push(hit);
-          }
-          if (out.length) arr = out;
-        }
-        if (arr.length === orig.length && arr.every((it, i) => it === orig[i])) return;
-        ks.forEach((k) => delete items[k]);
-        arr.forEach((v, i) => { items[String(i)] = v; });
-        changed++;
-      });
-    }
-
-    // 图标栏：subSection["0"] 第一段、["1"] 第二段，按原来每段的个数重新分配
-    function fixIcons(sec) {
-      const subKeys = numKeys(sec.subSection), all = [], caps = [];
-      subKeys.forEach((k) => {
-        const s = sec.subSection[k], ik = s && s.item ? numKeys(s.item) : [];
-        caps.push(ik.length);
-        ik.forEach((i) => all.push(s.item[i]));
-      });
-      const titleOf = (it) => String((it && it.smartContent && it.smartContent.title) || "").trim();
-      const base = all.filter((it) => !(it && it.smartContent && it.smartContent.bizCode === CODE));   // v1/v2 加的极速版
-      // 记下见过的图标名，给设置页当候选
-      try {
-        const pool = JSON.parse(rStore(POOL_KEY) || "[]"), seen = Array.isArray(pool) ? pool.slice() : [];
-        let dirty = false;
-        for (const it of base) { const t = titleOf(it); if (t && seen.indexOf(t) < 0) { seen.push(t); dirty = true; } }
-        if (dirty) wStore(JSON.stringify(seen.slice(-40)), POOL_KEY);
-      } catch (_) {}
-      let keep = base;
-      if (cfg.icon_mode === "custom") {
-        keep = [];
-        for (const name of cfg.icon_list) {
-          const hit = base.find((it) => titleOf(it) === name && keep.indexOf(it) < 0);
-          if (hit) keep.push(hit);
-        }
-        if (!keep.length) return "empty";
-      }
-      if (keep.length === all.length && keep.every((it, i) => it === all[i])) return "same";
-      if (!keep.length) return "empty";
-      let p = 0;
-      subKeys.forEach((k, si) => {
-        const s = sec.subSection[k];
-        const cap = si === subKeys.length - 1 ? keep.length - p : Math.min(caps[si], keep.length - p);
-        const part = keep.slice(p, p + cap); p += part.length;
-        if (!part.length) { delete sec.subSection[k]; return; }
-        const ni = {}; part.forEach((it, i) => { ni[String(i)] = it; });
-        s.item = ni;
-      });
-      return "changed";
-    }
-
-    function fixSections(container) {
-      collect(container, (o) => Array.isArray(o.sections) && o.sections.some((s) => s && typeof s.sectionBizCode === "string")).forEach((holder) => {
-        const before = holder.sections.length;
-        holder.sections = holder.sections.filter((s) => {
-          const code = s && typeof s.sectionBizCode === "string" ? s.sectionBizCode : "";
-          if (code === "bigsales" && !cfg.banner) return false;
-          if (code === "newbox" && !cfg.box) return false;
-          if (code.indexOf("icon_convert_slide") === 0 && s.subSection) {
-            if (cfg.icon_mode === "none") return false;
-            const r = fixIcons(s);
-            if (r === "empty") return false;
-            if (r === "changed") changed++;
-          }
-          return true;
-        });
-        changed += before - holder.sections.length;
-      });
-    }
-
-    for (const name of Object.keys(cs)) {
-      if (!/_intl$/.test(name)) continue;
-      fixTabs(cs[name]);
-      fixSections(cs[name]);
-    }
-    return changed ? JSON.stringify(obj) : null;
+    for (const k of drop) if (st && k in st) delete st[k];
+    return ch || drop.length ? $done({ body: JSON.stringify(obj) }) : $done({});
   }
+
+  // 搜索页（点搜索框进去那一页）：「猜你想搜」，开关关掉才动
+  if (/mtop\.relationrecommend\.wirelessrecommend\.recommend\//.test(url)) {
+    if (body.indexOf('"searchdoor"') < 0 || body.indexOf("nt_hotsearch") < 0 || getCfg().hotsearch) return $done({});
+    let obj;
+    try { obj = JSON.parse(body); } catch (_) { return $done({}); }
+    const rs = obj && obj.data && obj.data.result;
+    let ch = 0;
+    if (Array.isArray(rs)) for (const r of rs) {
+      if (!r || !Array.isArray(r.searchdoor)) continue;
+      const b = r.searchdoor.filter((x) => !(x && (x.traceBizType === "nt_hotsearch" || x.from === "nt_hotsearch" || x.module === "mainSearchFind")));
+      if (b.length !== r.searchdoor.length) { r.searchdoor = b; ch++; }
+    }
+    return ch ? $done({ body: JSON.stringify(obj) }) : $done({});
+  }
+
+  // 购物车：底部「加购商品降价啦」条、可选的「消费券待使用」提醒条
+  if (/mtop\.trade\.(?:query|update)\.bag\//.test(url)) {
+    if (body.indexOf("cartTimePromotion") < 0 && body.indexOf("topAdBanner") < 0) return $done({});
+    let obj;
+    try { obj = JSON.parse(body); } catch (_) { return $done({}); }
+    const d = obj && obj.data, dm = d && d.data;
+    if (!dm || typeof dm !== "object") return $done({});
+    const cfg = getCfg(), drop = [];
+    let ch = 0;
+    for (const k of Object.keys(dm)) {
+      const tag = String((dm[k] && dm[k].tag) || "");
+      if (tag === "cartTimePromotion") drop.push(k);
+      else if (tag === "topAdBanner" && !cfg.cart_coupon) drop.push(k);
+    }
+    // linkage.input 里的组件（比如底部降价条）结算、勾选时客户端要回传：数据留着，只从排版里拿掉，不显示
+    const inp = (d.linkage && Array.isArray(d.linkage.input)) ? d.linkage.input : [];
+    for (const k of drop) if (inp.indexOf(k) < 0) delete dm[k];
+    const st = d.hierarchy && d.hierarchy.structure;
+    if (st && typeof st === "object" && drop.length) for (const pk of Object.keys(st)) {
+      if (Array.isArray(st[pk])) { const b = st[pk].filter((x) => drop.indexOf(x) < 0); if (b.length !== st[pk].length) st[pk] = b; }
+    }
+    return ch || drop.length ? $done({ body: JSON.stringify(obj) }) : $done({});
+  }
+
+  // 首页：只处理全球版（容器名带 _intl）
+  if (!/newface\.awesome\.(?:get|newget)/.test(url) || body.indexOf("_intl") < 0) return $done({});
+  let obj;
+  try { obj = JSON.parse(body); } catch (_) { return $done({}); }
+  const cs = obj && obj.data && obj.data.containers;
+  if (!cs || typeof cs !== "object") return $done({});
+  const cfg = getCfg();
+  const CODE = "hey_shangou";
+  const CHANNEL_INFO = "%7B%22channel%22%3A%22miniapp%22%2C%22subChannel%22%3A%22miniapp.taobao%22%2C%22subSubChannel%22%3A%22miniapp.taobao.et%22%7D";
+  const TAB_URL = "https://tb.ele.me/app/TBTakeout/et-home/home?wh_weex=true&weex_mode=dom&tms_force=true&from=miniapp.taobao&channelInfo=" + CHANNEL_INFO + "&alsc_exsrc=ES0006258436&wx_snapshot_key=wx-etHome-cache";
+
+  const numKeys = (d) => Object.keys(d).filter((k) => /^\d+$/.test(k)).sort((x, y) => x - y);
+  const collect = (root, test) => {
+    const out = [], stack = [[root, 0]];
+    while (stack.length) {
+      const [o, dep] = stack.pop();
+      if (!o || typeof o !== "object" || dep > 40) continue;
+      if (test(o)) out.push(o);
+      for (const k in o) { const v = o[k]; if (v && typeof v === "object") stack.push([v, dep + 1]); }
+    }
+    return out;
+  };
+  let changed = 0;
+
+  // 顶栏频道：subSection.tabBar.item = {"0":推荐,"1":穿搭,...}。全部显示 = 推荐后面加闪购；自选 = 推荐 + 点选的频道（按点选顺序）
+  function fixTabs(container) {
+    collect(container, (o) => o.tabBar && o.tabBar.item && typeof o.tabBar.item === "object" && !Array.isArray(o.tabBar.item)).forEach((o) => {
+      const items = o.tabBar.item, ks = numKeys(items);
+      if (!ks.length) return;
+      const orig = ks.map((k) => items[k]);
+      const titleOf = (it) => String((it && it.content && it.content.title) || "").trim();
+      const isHome = (it) => { const c = (it && it.content) || {}; return c.title === "推荐" || c.bizCode === "tab_tuijian" || c.bizCode === "tuijian"; };
+      // 记下见过的频道名，给设置页当候选
+      try {
+        const pool = JSON.parse(rStore(TAB_POOL_KEY) || "[]"), seen = Array.isArray(pool) ? pool.slice() : [];
+        let dirty = false;
+        for (const it of orig) { const t = titleOf(it); if (t && t !== "推荐" && t !== "闪购" && seen.indexOf(t) < 0) { seen.push(t); dirty = true; } }
+        if (dirty) wStore(JSON.stringify(seen.slice(-40)), TAB_POOL_KEY);
+      } catch (_) {}
+      let arr = orig.slice();
+      const wantShangou = cfg.tab_mode !== "custom" || cfg.tab_list.indexOf("闪购") >= 0;
+      if (wantShangou && !arr.some((it) => { const c = it && it.content; return c && (c.bizCode === CODE || c.title === "闪购"); })) {
+        const tpl = arr[arr.length > 1 ? 1 : 0];
+        if (tpl && tpl.content && tpl.content.title) {
+          const it = JSON.parse(JSON.stringify(tpl)), c = it.content;
+          c.title = "闪购"; c.selectTitle = "闪购"; c.bizCode = CODE; c.scm = CODE; c.bgImage = "";
+          // 每个频道的 type 必须独一份，客户端按它找页面
+          if (typeof c.type === "string") c.type = /_\d+$/.test(c.type) ? c.type.replace(/_\d+$/, "_88") : c.type + "_88";
+          c.targetUrl = TAB_URL;
+          it.itemBizCode = CODE;
+          it.targetUrl = TAB_URL + "&spm=a2141.8294655.dxnewallsearchbar.1_" + CODE;
+          for (const p of [it.clickParam, it.exposureParam]) {
+            if (p && p.args && typeof p.args.spm === "string") p.args.spm = p.args.spm.replace(/\.[^.]*$/, ".1_" + CODE);
+            if (p && p.args && "nIds" in p.args) p.args.nIds = CODE;
+            if (p && "itemId" in p) p.itemId = CODE;
+          }
+          let pos = 1;
+          arr.forEach((x, i) => { if (isHome(x)) pos = i + 1; });
+          arr.splice(Math.min(pos, arr.length), 0, it);
+        }
+      }
+      if (cfg.tab_mode === "custom") {
+        const home = arr.filter(isHome), out = home.slice();
+        for (const name of cfg.tab_list) {
+          const hit = arr.find((it) => !isHome(it) && titleOf(it) === name && out.indexOf(it) < 0);
+          if (hit) out.push(hit);
+        }
+        if (out.length) arr = out;
+      }
+      if (arr.length === orig.length && arr.every((it, i) => it === orig[i])) return;
+      ks.forEach((k) => delete items[k]);
+      arr.forEach((v, i) => { items[String(i)] = v; });
+      changed++;
+    });
+  }
+
+  // 图标栏：subSection["0"] 第一段、["1"] 第二段，按原来每段的个数重新分配
+  function fixIcons(sec) {
+    const subKeys = numKeys(sec.subSection), all = [], caps = [];
+    subKeys.forEach((k) => {
+      const s = sec.subSection[k], ik = s && s.item ? numKeys(s.item) : [];
+      caps.push(ik.length);
+      ik.forEach((i) => all.push(s.item[i]));
+    });
+    const titleOf = (it) => String((it && it.smartContent && it.smartContent.title) || "").trim();
+    const base = all.filter((it) => !(it && it.smartContent && it.smartContent.bizCode === CODE));   // v1/v2 加的极速版
+    // 记下见过的图标名，给设置页当候选
+    try {
+      const pool = JSON.parse(rStore(POOL_KEY) || "[]"), seen = Array.isArray(pool) ? pool.slice() : [];
+      let dirty = false;
+      for (const it of base) { const t = titleOf(it); if (t && seen.indexOf(t) < 0) { seen.push(t); dirty = true; } }
+      if (dirty) wStore(JSON.stringify(seen.slice(-40)), POOL_KEY);
+    } catch (_) {}
+    let keep = base;
+    if (cfg.icon_mode === "custom") {
+      keep = [];
+      for (const name of cfg.icon_list) {
+        const hit = base.find((it) => titleOf(it) === name && keep.indexOf(it) < 0);
+        if (hit) keep.push(hit);
+      }
+      if (!keep.length) return "empty";
+    }
+    if (keep.length === all.length && keep.every((it, i) => it === all[i])) return "same";
+    if (!keep.length) return "empty";
+    let p = 0;
+    subKeys.forEach((k, si) => {
+      const s = sec.subSection[k];
+      const cap = si === subKeys.length - 1 ? keep.length - p : Math.min(caps[si], keep.length - p);
+      const part = keep.slice(p, p + cap); p += part.length;
+      if (!part.length) { delete sec.subSection[k]; return; }
+      const ni = {}; part.forEach((it, i) => { ni[String(i)] = it; });
+      s.item = ni;
+    });
+    return "changed";
+  }
+
+  function fixSections(container) {
+    collect(container, (o) => Array.isArray(o.sections) && o.sections.some((s) => s && typeof s.sectionBizCode === "string")).forEach((holder) => {
+      const before = holder.sections.length;
+      holder.sections = holder.sections.filter((s) => {
+        const code = s && typeof s.sectionBizCode === "string" ? s.sectionBizCode : "";
+        if (code === "bigsales" && !cfg.banner) return false;
+        if (code === "newbox" && !cfg.box) return false;
+        if (code.indexOf("icon_convert_slide") === 0 && s.subSection) {
+          if (cfg.icon_mode === "none") return false;
+          const r = fixIcons(s);
+          if (r === "empty") return false;
+          if (r === "changed") changed++;
+        }
+        return true;
+      });
+      changed += before - holder.sections.length;
+    });
+  }
+
+  for (const name of Object.keys(cs)) {
+    if (!/_intl$/.test(name)) continue;
+    fixTabs(cs[name]);
+    fixSections(cs[name]);
+  }
+  return changed ? $done({ body: JSON.stringify(obj) }) : $done({});
 
   // ───────────── 去广告设置页 ─────────────
   function settingsPage() {
