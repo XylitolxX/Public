@@ -7,4 +7,4 @@
 hostname = %APPEND% mb3admin.com
 
 [Script]
-emby=type=http-response,pattern=^https:\/\/mb3admin\.com\/admin\/service(\/registration\/validateDevice|\/appstore\/register|\/registration\/validate|\/registration\/getStatus|\/supporter\/retrievekey),requires-body=1,max-size=0, script-path=https://github.com/XylitolxX/Public/blob/main/Emby.js
+emby=type=http-response,pattern=^https:\/\/mb3admin\.com\/admin\/service(\/registration\/validateDevice|\/appstore\/register|\/registration\/validate|\/registration\/getStatus|\/supporter\/retrievekey),requires-body=1,max-size=0, script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/Emby.js
