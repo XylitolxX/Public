@@ -1,0 +1,13 @@
+#!name=𝐆𝐨𝐨𝐠𝐥𝐞 𝐒𝐞𝐚𝐫𝐜𝐡 𝐑𝐞𝐝𝐢𝐫𝐞𝐜𝐭
+#!desc=将 google.cn / g.cn 的搜索与地图请求 307 重定向到 google.com 对应域名，保留路径与查询参数。
+#!category=🌐 网络工具
+#!author=XylitolxX
+#!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/GoogleSearchRedirect.sgmodule
+
+[URL Rewrite]
+^https?:\/\/(?:ditu|maps)\.google\.cn((?:\/|\?).*)?$ https://maps.google.com$1 307
+^https?:\/\/(?:www\.)?google\.cn((?:\/|\?).*)?$ https://www.google.com$1 307
+^https?:\/\/(?:www\.)?g\.cn((?:\/|\?).*)?$ https://www.google.com$1 307
+
+[MITM]
+hostname = %APPEND% www.google.cn, google.cn, g.cn, www.g.cn, ditu.google.cn, maps.google.cn
