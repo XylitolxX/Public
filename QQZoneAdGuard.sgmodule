@@ -1,0 +1,46 @@
+#!name=𝐐𝐐𝐙𝐨𝐧𝐞 𝐀𝐝𝐆𝐮𝐚𝐫𝐝
+#!desc=QQ空间去开屏广告：屏蔽 QQ 空间开屏广告及相关广告请求，拦截广告素材下载、曝光上报、SDK 数据上报；自写 JS 净化信息流广告卡片。
+#!author=Aioneas
+#!homepage=https://github.com/Aioneas/Surge
+#!icon=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/QQ.png
+#!category=去广告
+#!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/QQZoneAdGuard.sgmodule
+
+[Rule]
+DOMAIN,pgdt.gtimg.cn,REJECT
+DOMAIN,rpt.gdt.qq.com,REJECT
+DOMAIN,mi.gdt.qq.com,REJECT
+DOMAIN,v.gdt.qq.com,REJECT
+DOMAIN,win.gdt.qq.com,REJECT
+DOMAIN,c.gdt.qq.com,REJECT
+DOMAIN,c2.gdt.qq.com,REJECT
+DOMAIN,t.gdt.qq.com,REJECT
+DOMAIN,tangram.e.qq.com,REJECT
+DOMAIN,sdk.e.qq.com,REJECT
+DOMAIN,sdkreport.e.qq.com,REJECT
+DOMAIN,us.l.qq.com,REJECT
+DOMAIN,p.l.qq.com,REJECT
+DOMAIN,mazu.m.qq.com,REJECT
+DOMAIN,wspeed.qq.com,REJECT
+DOMAIN,ios.rqd.qq.com,REJECT
+DOMAIN,soup.v.qq.com,REJECT
+DOMAIN,ping.huatuo.qq.com,REJECT
+DOMAIN-SUFFIX,imtmp.net,REJECT
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN-KEYWORD,trace.qq.com,REJECT
+
+[URL Rewrite]
+^https?:\/\/pgdt\.gtimg\.cn\/.+\/(snscosdownload|reserved)\/ - reject
+^https?:\/\/rpt\.gdt\.qq\.com\/creative_view\? - reject
+^https?:\/\/tangram\.e\.qq\.com\/ - reject
+^https?:\/\/sdkreport\.e\.qq\.com\/ - reject
+^https?:\/\/us\.l\.qq\.com\/exapp\? - reject
+^https?:\/\/p\.l\.qq\.com\/p\? - reject
+^https?:\/\/h5\.qzone\.qq\.com\/report\/(native|compass) - reject
+^https?:\/\/snowflake\.qq\.com\/.*(ad|splash|advert) - reject
+
+[Script]
+QQZoneFeedAd = type=http-response,pattern=^https?:\/\/(h5|mobile|user)\.qzone\.qq\.com\/.*(feed|emotion|msglist|list|active|get_feeds),requires-body=true,max-size=2097152,script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/QQZoneAdGuard.js
+
+[MITM]
+hostname = %APPEND% pgdt.gtimg.cn, rpt.gdt.qq.com, tangram.e.qq.com, sdkreport.e.qq.com, *.gdt.qq.com, us.l.qq.com, p.l.qq.com, h5.qzone.qq.com, mobile.qzone.qq.com, user.qzone.qq.com, snowflake.qq.com
