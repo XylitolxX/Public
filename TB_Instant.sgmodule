@@ -9,6 +9,10 @@
 #!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/TB_Instant.sgmodule
 
 [Rule]
+# 本地补丁（2026-12-31 两次实锤 203.119.238.51 / 203.119.204.222）：AMDC 裸 IP 调度 /amdc/mobileDispatch 绕过域名拦截切网关，我的页跳回原版。
+# 只按路径拦所有裸 IP（IPv4/IPv6），不点杀单个 IP、不整段封禁；URL-REGEX 置顶 + [URL Rewrite] reject 双层，任一层命中即拦。
+URL-REGEX,^https?://([0-9]+\.){3}[0-9]+(:[0-9]+)?/amdc/mobileDispatch,REJECT
+URL-REGEX,^https?://\[[0-9a-fA-F:]+\](:[0-9]+)?/amdc/mobileDispatch,REJECT
 # 私有长连接与 QUIC：逼核心网关走 HTTPS（只拦这几个网关，不一刀切 ele.me）
 AND,((DOMAIN-SUFFIX,ele.me,extended-matching),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,elemecdn.com,extended-matching),(PROTOCOL,QUIC)),REJECT-NO-DROP
@@ -33,8 +37,6 @@ DOMAIN,amdc.m.ele.me,REJECT-NO-DROP,extended-matching,pre-matching
 DOMAIN,amdc.m.taobao.com,REJECT-NO-DROP,extended-matching,pre-matching
 DOMAIN,amdc.alibabachengdun.com,REJECT-NO-DROP,extended-matching,pre-matching
 DOMAIN,httpdns.alicdn.com,REJECT-NO-DROP,extended-matching,pre-matching
-# 本地补丁（2026-12-31 实锤）：AMDC 裸 IP 调度 http://203.119.238.51/amdc/mobileDispatch 绕过域名拦截，调度切网关后我的页跳回原版；按 TB_AdGuard 同款只拦裸 IP 的 /amdc/mobileDispatch 路径，不整 IP 封禁防误伤
-URL-REGEX,^https?:\/\/(?:\d+\.\d+\.\d+\.\d+|\[[0-9a-fA-F:]+\])(?::\d+)?\/amdc\/mobileDispatch,REJECT-NO-DROP
 DOMAIN,ems.youku.com,REJECT-NO-DROP,pre-matching
 DOMAIN,hudong.alicdn.com,REJECT-NO-DROP,pre-matching
 DOMAIN,tunion-api.m.taobao.com,REJECT-NO-DROP,pre-matching
@@ -71,6 +73,9 @@ DOMAIN-SUFFIX,alipayobjects.com,DIRECT
 ^https?:\/\/ele-jarvis\.oss-cn-shanghai\.aliyuncs\.com\/jarvis-config\/client\/eleme\/expired-exp-config\.json header-del If-Modified-Since
 
 [URL Rewrite]
+# AMDC 裸 IP 调度路径拦截（与 [Rule] URL-REGEX 双层）
+^https?://([0-9]+\.){3}[0-9]+(:[0-9]+)?/amdc/mobileDispatch - reject
+^https?://\[[0-9a-fA-F:]+\](:[0-9]+)?/amdc/mobileDispatch - reject
 # 灵动岛用的配置清单把下载地址写成了 shopping.ele.me，App 来这里取别的配置文件时转回官方 CDN
 ^https?:\/\/shopping\.ele\.me\/(n[a-z](?!0be1f1a5)[0-9a-f]{32}\.json) https://dorangesource.alicdn.com/$1 302
 ^https?:\/\/elemecdn\.com\/.+\/sitemap - reject
