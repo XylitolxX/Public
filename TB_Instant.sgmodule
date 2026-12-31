@@ -33,6 +33,8 @@ DOMAIN,amdc.m.ele.me,REJECT-NO-DROP,extended-matching,pre-matching
 DOMAIN,amdc.m.taobao.com,REJECT-NO-DROP,extended-matching,pre-matching
 DOMAIN,amdc.alibabachengdun.com,REJECT-NO-DROP,extended-matching,pre-matching
 DOMAIN,httpdns.alicdn.com,REJECT-NO-DROP,extended-matching,pre-matching
+# 本地补丁（2026-12-31 实锤）：AMDC 裸 IP 调度 http://203.119.238.51/amdc/mobileDispatch 绕过域名拦截，调度切网关后我的页跳回原版；按 TB_AdGuard 同款只拦裸 IP 的 /amdc/mobileDispatch 路径，不整 IP 封禁防误伤
+URL-REGEX,^https?:\/\/(?:\d+\.\d+\.\d+\.\d+|\[[0-9a-fA-F:]+\])(?::\d+)?\/amdc\/mobileDispatch,REJECT-NO-DROP
 DOMAIN,ems.youku.com,REJECT-NO-DROP,pre-matching
 DOMAIN,hudong.alicdn.com,REJECT-NO-DROP,pre-matching
 DOMAIN,tunion-api.m.taobao.com,REJECT-NO-DROP,pre-matching
