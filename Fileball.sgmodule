@@ -1,0 +1,10 @@
+#!name=𝐅𝐢𝐥𝐞𝐛𝐚𝐥𝐥
+#!desc=云盘挂载：Fileball 挂载阿里,夸克,pikpak三合一，添加Synology协议，账号随便填，密码填cookie
+#!author=Xiaobl
+#!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/Fileball.sgmodule
+
+[General]
+force-http-engine-hosts = %APPEND% *.example.com:0
+
+[Script]
+云盘挂载 = type=http-request,pattern=^http:\/\/(aliyun|quark|pikpak)\.example\.com,requires-body=1,script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/Fileball.js
