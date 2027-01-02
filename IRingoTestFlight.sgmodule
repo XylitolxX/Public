@@ -1,4 +1,5 @@
 #!name= 𝐢𝐑𝐢𝐧𝐠𝐨: ✈ 𝐓𝐞𝐬𝐭𝐅𝐥𝐢𝐠𝐡𝐭
+#!category=🥪 𝐈𝐑𝐢𝐧𝐆𝐨 𝐌𝐨𝐝𝐮𝐥𝐞
 #!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/IRingoTestFlight.sgmodule
 #!desc = 1.自定义TestFlight登录商店地区\n2.多账户保存及切换(需配置BoxJs使用)\n3.让通用应用在任意苹果处理器设备上可安装
 #!openUrl = http://boxjs.com/#/app/iRingo.TestFlight
