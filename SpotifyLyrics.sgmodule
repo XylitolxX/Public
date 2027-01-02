@@ -1,0 +1,19 @@
+#!name = 𝐒𝐩𝐨𝐭𝐢𝐟𝐲 𝐋𝐲𝐫𝐢𝐜𝐬
+#!desc = Spotify歌词增强：将Spotify的外语歌词翻译为简体中文，并提供双语翻译支持。
+#!author = VirgilClyne[https://github.com/VirgilClyne]
+#!homepage = https://DualSubs.github.io/guide/spotify
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Spotify.png
+#!openUrl = https://apps.apple.com/app/id324684580
+#!raw-url = https://raw.githubusercontent.com/XylitolxX/Public/main/SpotifyLyrics.sgmodule
+#!arguments = Types:"Translate,External",Languages[0]:"AUTO",Languages[1]:"ZH",Vendor:"Google",LrcVendor:"NeteaseMusic",Storage:"PersistentStore",LogLevel:"WARN"
+
+[Script]
+歌词请求·JSON = type=http-request, pattern=^https?:\/\/(.+-spclient|spclient\.wg).spotify\.com(:443)?\/color-lyrics\/v2\/track\/(.+)\?(.*)format=json, requires-body=1, script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/Spotify.request.js, argument=Types="{{{Types}}}"&Languages[0]="{{{Languages[0]}}}"&Languages[1]="{{{Languages[1]}}}"&Vendor="{{{Vendor}}}"&LrcVendor="{{{LrcVendor}}}"&Storage="{{{Storage}}}"&LogLevel="{{{LogLevel}}}"
+歌词请求·Proto = type=http-request, pattern=^https?:\/\/(.+-spclient|spclient\.wg).spotify\.com(:443)?\/color-lyrics\/v2\/track\/\w+\?(.*), requires-body=1, binary-body-mode=1, script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/Spotify.request.js, argument=Types="{{{Types}}}"&Languages[0]="{{{Languages[0]}}}"&Languages[1]="{{{Languages[1]}}}"&Vendor="{{{Vendor}}}"&LrcVendor="{{{LrcVendor}}}"&Storage="{{{Storage}}}"&LogLevel="{{{LogLevel}}}"
+翻译歌词响应·JSON = type=http-response, pattern=^https?:\/\/(.+-spclient|spclient\.wg).spotify\.com(:443)?\/color-lyrics\/v2\/track\/(.+)\?(.*)format=json(.*)subtype=Translate, requires-body=1, script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/Spotify.Translate.response.js, argument=Types="{{{Types}}}"&Languages[0]="{{{Languages[0]}}}"&Languages[1]="{{{Languages[1]}}}"&Vendor="{{{Vendor}}}"&LrcVendor="{{{LrcVendor}}}"&Storage="{{{Storage}}}"&LogLevel="{{{LogLevel}}}"
+翻译歌词响应·Proto = type=http-response, pattern=^https?:\/\/(.+-spclient|spclient\.wg).spotify\.com(:443)?\/color-lyrics\/v2\/track\/\w+\?(.*)subtype=Translate, requires-body=1, binary-body-mode=1, script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/Spotify.Translate.response.js, argument=Types="{{{Types}}}"&Languages[0]="{{{Languages[0]}}}"&Languages[1]="{{{Languages[1]}}}"&Vendor="{{{Vendor}}}"&LrcVendor="{{{LrcVendor}}}"&Storage="{{{Storage}}}"&LogLevel="{{{LogLevel}}}"
+外部歌词响应·JSON = type=http-response, pattern=^https?:\/\/(.+-spclient|spclient\.wg).spotify\.com(:443)?\/color-lyrics\/v2\/track\/(.+)\?(.*)format=json(.*)subtype=External, requires-body=1, script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/Spotify.External.Lyrics.response.js, argument=Types="{{{Types}}}"&Languages[0]="{{{Languages[0]}}}"&Languages[1]="{{{Languages[1]}}}"&Vendor="{{{Vendor}}}"&LrcVendor="{{{LrcVendor}}}"&Storage="{{{Storage}}}"&LogLevel="{{{LogLevel}}}"
+外部歌词响应·Proto = type=http-response, pattern=^https?:\/\/(.+-spclient|spclient\.wg).spotify\.com(:443)?\/color-lyrics\/v2\/track\/\w+\?(.*)subtype=External, requires-body=1, binary-body-mode=1, script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/Spotify.External.Lyrics.response.js, argument=Types="{{{Types}}}"&Languages[0]="{{{Languages[0]}}}"&Languages[1]="{{{Languages[1]}}}"&Vendor="{{{Vendor}}}"&LrcVendor="{{{LrcVendor}}}"&Storage="{{{Storage}}}"&LogLevel="{{{LogLevel}}}"
+
+[MITM]
+hostname = %APPEND% spclient.wg.spotify.com, *-spclient.spotify.com
