@@ -44,8 +44,8 @@ function ipKey(raw) {
 }
 function maskIP(ip) {
   if (!ip) return "";
-  if (ip.includes(":")) return ipKey(ip).split(":").slice(0, 2).join(":") + ":*:*:*:*:*:*";
-  return ip.split(".").slice(0, 2).join(".") + ".*.*";
+  if (ip.includes(":")) { const q = ipKey(ip).split(":"); return q.length > 4 ? `${q[0]}:${q[1]}:•••:${q[q.length - 1]}` : ip; }
+  const q = ip.split("."); return q.length === 4 ? `${q[0]}.${q[1]}.•••.${q[3]}` : ip;
 }
 function flagEmoji(cc) {
   if (!/^[a-z]{2}$/i.test(cc || "")) return "";
@@ -119,10 +119,10 @@ async function collect(get, selected, markIP) {
   const usable = sources.filter(s => s.ok);
   const scores = usable.map(s => s.score).filter(s => s !== null);
   const overall = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
-  const geo = usable.find(s => s.countryCode || s.country || s.city);
+  const geo = usable.find(s => s.countryCode) || usable.find(s => s.country || s.city);
   const net = usable.find(s => s.org || s.asn !== "AS --");
   return { sources, overall, scoreCount: scores.length, displayIP: ip ? markIP ? maskIP(ip) : ip : "未知 IP",
-    ipv6: ip.includes(":"), location: geo ? [flagEmoji(geo.countryCode), geo.city, geo.country || geo.countryCode].filter(Boolean).join(" ") : "未知位置",
+    ipv6: ip.includes(":"), location: geo ? [flagEmoji(geo.countryCode), [...new Set([geo.city, geo.country || geo.countryCode].filter(Boolean))].join(" · ")].filter(Boolean).join(" ") : "未知位置",
     network: net ? [net.asn, net.org].filter(Boolean).join(" · ") : "未知网络",
     state: !sources.length ? "未启用数据源" : !usable.length ? "所有数据源不可用" : usable.length !== sources.length ? "部分数据源不可用" : "响应正常",
     note: "口径不同，仅供参考" };
@@ -159,19 +159,42 @@ function request(url, timeout, headers, policy) {
   });
 }
 async function main() {
+  const PANEL_TITLE = "𝐈𝐏 𝐂𝐥𝐞𝐚𝐧 𝐂𝐡𝐞𝐜𝐤";
+  const risk = (score) => {
+    if (score < 20) return { dot: "☀️", color: "#34C759", icon: "checkmark.seal" };
+    if (score < 40) return { dot: "🌤️", color: "#34C759", icon: "checkmark.shield" };
+    if (score < 70) return { dot: "⛅", color: "#FFCC00", icon: "exclamationmark.triangle" };
+    if (score < 85) return { dot: "🌦️", color: "#FF9500", icon: "exclamationmark.triangle" };
+    return { dot: "⛈️", color: "#FF3B30", icon: "xmark.shield" };
+  };
   try {
     const args = parseArg(typeof $argument === "undefined" ? "" : $argument);
     const get = (url, timeout, headers) => request(url, timeout, headers, args.policy);
     const d = await collect(get, args.source, args.markIP);
-    const lines = ["出口：" + d.displayIP + " · " + d.location, "网络：" + d.network];
-    for (const s of d.sources) {
-      lines.push(s.name + "：" + (!s.ok ? "不可用（" + s.error + "）" : (s.score === null ? "无评分" : s.score + "分") + " · " + s.rows.slice(0, 4).map(r => r.label + " " + r.value).join(" · ")));
-    }
-    lines.push(d.overall === null ? "参考均分：无评分" : "参考均分：" + d.overall + "分（" + d.scoreCount + "/" + d.sources.length + " 源）");
-    lines.push(d.state + " · " + d.note);
-    $done({ title: "𝐈𝐏 𝐂𝐥𝐞𝐚𝐧 𝐂𝐡𝐞𝐜𝐤", content: lines.join("\n"), icon: d.overall === null ? "questionmark.circle" : "chart.bar.xaxis" });
+    const usable = d.sources.filter(s => s.ok);
+    const rowVal = (label) => { for (const s of usable) { const r = s.rows.find(r => r.label === label); if (r && r.value !== "未知") return r.value; } return ""; };
+    const native = rowVal("原生性");
+    const netType = rowVal("网络类型");
+    const type = native === "广播" ? "📡 广播 IP"
+      : /住宅/.test(netType) ? "🏠 住宅 / 家宽"
+      : /移动/.test(netType) ? "📱 移动网络"
+      : netType ? "🏢 机房 / 商业" : "🏢 机房 / 商业";
+    const asn = (d.network.match(/AS\S+/) || ["AS --"])[0];
+    const place = d.location.replace(/^\S+\s/, "");
+    const flagPart = d.location.split(" ")[0];
+    const riskScore = d.overall === null ? null : 100 - d.overall;
+    const r = riskScore === null ? { dot: "🌫️", color: "#FF3B30", icon: "xmark.circle" } : risk(riskScore);
+    const srcScores = d.sources.map(s => s.name + " " + (!s.ok ? "不可用" : s.score === null ? "无评分" : s.score)).join(" · ");
+    const content = [
+      `${d.ipv6 ? "IPv6" : "IPv4"}  ${d.displayIP}`,
+      `位置  ${flagPart} · ${place}`,
+      `ASN  ${asn}`,
+      `类型  ${type}`,
+      riskScore === null ? `风险等级  ${r.dot} 无评分（${srcScores}）` : `风险等级  ${r.dot} ${riskScore}（${srcScores}）`,
+    ].join("\n");
+    $done({ title: PANEL_TITLE, content, icon: r.icon, "icon-color": r.color });
   } catch (e) {
-    $done({ title: "𝐈𝐏 𝐂𝐥𝐞𝐚𝐧 𝐂𝐡𝐞𝐜𝐤", content: "检测失败：" + (e.message || "未知错误"), icon: "network.slash" });
+    $done({ title: PANEL_TITLE, content: "🌫️ 检测失败：" + (e.message || "未知错误"), icon: "xmark.circle", "icon-color": "#FF3B30" });
   }
 }
 main();

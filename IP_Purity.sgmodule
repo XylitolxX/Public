@@ -15,4 +15,4 @@ RULE-SET,https://raw.githubusercontent.com/XylitolxX/Public/main/IP_Purity.list,
 𝐈𝐏 𝐂𝐥𝐞𝐚𝐧 𝐂𝐡𝐞𝐜𝐤 = script-name=IP-Pure, title=𝐈𝐏 𝐂𝐥𝐞𝐚𝐧 𝐂𝐡𝐞𝐜𝐤, content=刷新中…, style=info, update-interval=300
 
 [Script]
-IP-Pure = type=generic, timeout=20, argument="Proxy={{{Proxy}}};MarkIP={{{MarkIP}}};SHOW_IPBOT={{{SHOW_IPBOT}}};SHOW_IPOK={{{SHOW_IPOK}}}", script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/IP_Purity.js?v=6, script-update-interval=300
+IP-Pure = type=generic, timeout=20, argument="Proxy={{{Proxy}}};MarkIP={{{MarkIP}}};SHOW_IPBOT={{{SHOW_IPBOT}}};SHOW_IPOK={{{SHOW_IPOK}}}", script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/IP_Purity.js?v=7, script-update-interval=300
