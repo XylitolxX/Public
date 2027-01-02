@@ -1,0 +1,6 @@
+/*
+脚本引用https://raw.githubusercontent.com/Keywos/rule/main/JS/baiduindex.js
+*/
+//2023-09-13 22:48:24
+const baidus = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no"><title>百度一下</title><style>:root{--bg:#f1f1f1;--input:#e6e4e4;--text:#000}@media(prefers-color-scheme:dark){:root{--bg:#1e1e20;--input:#353539;--text:#eaeaeb}}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;text-align:center}#logo{margin:28vh 0 24px}#logo img{width:217px;max-width:60vw}form{display:flex;margin:0 16px;background:var(--input);border-radius:22px;height:49px;align-items:center}input{flex:1;border:0;background:transparent;font-size:18px;padding:0 6px 0 16px;color:var(--text);outline:none}button{border:0;background:transparent;font-size:16px;font-weight:700;padding:0 16px;color:var(--text)}</style></head><body><div id="logo"><a href="https://www.baidu.com"><img src="https://www.baidu.com/img/flexible/logo/pc/result.png" alt="百度一下,你就知道"></a></div><form action="/s" method="get" autocomplete="off"><input type="search" name="word" maxlength="64" autocomplete="off"><button type="submit">百度一下</button></form></body></html>`;
+$done({ body: baidus });
