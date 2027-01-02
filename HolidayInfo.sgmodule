@@ -1,0 +1,12 @@
+#!name=𝐇𝐨𝐥𝐢𝐝𝐚𝐲 𝐈𝐧𝐟𝐨
+#!desc=节假日信息：显示节假日的信息
+#!category=🌮 𝐏𝐚𝐧𝐞𝐥 𝐌𝐨𝐝𝐮𝐥𝐞
+#!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/HolidayInfo.sgmodule
+# 更新日期：2024.09.09
+# 版本：3.3
+
+[Panel]
+Timecard = script-name=Timecard,update-interval=3600
+
+[Script]
+Timecard = type=generic,timeout=10,script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/HolidayInfo.js
