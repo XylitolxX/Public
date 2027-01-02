@@ -5,7 +5,7 @@
 #!homepage=https://github.com/VirgilClyne
 #!manual=https://github.com/VirgilClyne/Cloudflare/wiki/☁-Cloudflare:-🇩-DNS
 #!icon=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cloudflare.png
-#!category=☁️ Cloudflare
+#!category=🍤 𝐂𝐥𝐨𝐮𝐝𝐟𝐥𝐚𝐫𝐞
 #!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/CloudflareDns.sgmodule
 #!arguments=cronexp:*/5 * * * *
 #!arguments-desc=cronexp: * * * * * *\n                │  │  │  │  │ └── 星期几 (0 - 6, 星期天 = 0)\n                │  │  │  │ └──── 月份 (1 - 12)\n                │  │  │ └────── 天数 (1 - 31)\n                │  │ └──────── 小时 (0 - 23)\n                │ └────────── 分钟 (0 - 59)\n               └──────────── [可选] 秒 (0 - 59)
