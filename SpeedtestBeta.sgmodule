@@ -6,7 +6,7 @@
 #!homepage=https://github.com/VirgilClyne/GetSomeFries/wiki/
 #!manual=https://github.com/VirgilClyne/GetSomeFries/wiki/
 #!icon=
-#!category=🍟 Fries
+#!category=🍟 𝐅𝐫𝐢𝐞𝐬 𝐌𝐨𝐝𝐮𝐥𝐞
 
 [Panel]
 ☁ WARP Panel = title="☁ 𝙒𝘼𝙍𝙋 𝙄𝙣𝙛𝙤", icon="lock.icloud.fill", "icon-color": "#f48220", script-name=☁ WARP Panel
