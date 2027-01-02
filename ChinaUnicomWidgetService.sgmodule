@@ -1,7 +1,7 @@
 #!name=𝐂𝐡𝐢𝐧𝐚 𝐔𝐧𝐢𝐜𝐨𝐦 𝐖𝐢𝐝𝐠𝐞𝐭 𝐒𝐞𝐫𝐯𝐢𝐜𝐞
 #!desc=中国联通组件服务：打开中国联通 App，进入首页或刷新页面，抓取含 ecs_token 的完整 Cookie，保存至 ComponentService.ChinaUnicom.Settings.Cookie
 #!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/ChinaUnicomWidgetService.sgmodule
-#!category=组件服务
+#!category=🧆 𝐄𝐧𝐡𝐚𝐧𝐜𝐞
 #!author=ByteValley
 
 [Script]

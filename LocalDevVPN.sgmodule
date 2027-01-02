@@ -1,4 +1,5 @@
 #!name=𝐋𝐨𝐜𝐚𝐥𝐃𝐞𝐯𝐕𝐏𝐍
+#!category=🧆 𝐄𝐧𝐡𝐚𝐧𝐜𝐞
 #!desc=使用 Surge 替代 LocalDevVPN，为 SideStore / LiveContainer 提供本机回环
 #!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/LocalDevVPN.sgmodule
 
