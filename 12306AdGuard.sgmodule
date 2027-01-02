@@ -1,0 +1,16 @@
+#!name=𝟏𝟐𝟑𝟎𝟔 𝐀𝐝𝐆𝐮𝐚𝐫𝐝
+#!desc=12306去广告：过滤12306应用内广告及开屏广告
+#!author=RuCu6
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/12306.png
+#!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/12306AdGuard.sgmodule
+
+[Rule]
+DOMAIN,ad.12306.cn,DIRECT,extended-matching
+
+[Script]
+移除12306开屏广告 = type=http-request, pattern=^https:\/\/ad\.12306\.cn\/ad\/ser\/getAdList$, script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/12306AdGuard.js, requires-body=true
+
+移除12306应用内广告 = type=http-request, pattern=^https:\/\/mobile\.12306\.cn\/otsmobile\/app\/mgs\/mgw\.htm$, script-path=https://raw.githubusercontent.com/XylitolxX/Public/main/12306Header.js
+
+[MITM]
+hostname = %APPEND% ad.12306.cn, mobile.12306.cn
