@@ -2,7 +2,7 @@
 #!desc=v19：支持拼多多 8.36.0。主要功能：去除开屏广告及各类弹窗广告，精简首页、商品页和个人中心。自定义：拼多多「个人中心 → 服务区最后一个 → 去广告设置」。（镜像自 Hey-sayiwanna/Surge-Modules）
 #!author=Hey-sayiwanna
 #!homepage=https://github.com/XylitolxX/Public
-#!category=Surge去广告
+#!category=🍥 𝐀𝐝𝐆𝐮𝐚𝐫𝐝
 #!date=2026-12-17
 #!version=19
 #!arguments=脚本引擎:jsc

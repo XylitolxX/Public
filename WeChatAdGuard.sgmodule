@@ -1,7 +1,7 @@
 #!name=𝐖𝐞𝐂𝐡𝐚𝐭 𝐀𝐝𝐆𝐮𝐚𝐫𝐝
 #!desc=WeChat公众号屏蔽小程序广告：WeChat公众号屏蔽小程序广告，不影响获得奖励
 #!author=@Lentin
-#!category=能蟹仔
+#!category=🍥 𝐀𝐝𝐆𝐮𝐚𝐫𝐝
 #!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/WeChatAdGuard.sgmodule
 [Rule]
 DOMAIN,wxa.wxs.qq.com,REJECT
