@@ -6,7 +6,6 @@
 #!author = VirgilClyne[https://github.com/VirgilClyne]
 #!homepage = https://NSRingo.github.io/guide/apple-tv
 #!icon = https://developer.apple.com/assets/elements/icons/apple-tv/apple-tv-128x128.png
-#!category =  iRingo
 #!date = 2026-12-29 02:56:13
 #!version = 4.0.1
 #!arguments = ThirdParty:false,isWorkaroundSSLPinning:true,Locale.Default:"AUTO",LumenKey:"",Storage:"PersistentStore",LogLevel:"WARN"

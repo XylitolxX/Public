@@ -6,7 +6,6 @@
 #!author = VirgilClyne[https://github.com/VirgilClyne],WordlessEcho[https://github.com/WordlessEcho],001[https://github.com/001ProMax],hhh2210[https://github.com/hhh2210]
 #!homepage = https://NSRingo.github.io/guide/Weather/weather-kit
 #!icon = https://developer.apple.com/assets/elements/icons/weatherkit/weatherkit-128x128.png
-#!category =  iRingo
 #!date = 2026-12-31 05:50:32
 #!version = dev.1171958
 #!arguments = DataSets:"airQuality,currentWeather,forecastDaily,forecastHourly,forecastNextHour,news,weatherAlerts,weatherChange,trendComparison,locationInfo",Weather.Replace:"CN",Weather.Provider:"ColorfulClouds",WeatherAlerts.Provider:"QWeatherWeb",NextHour.Provider:"ColorfulClouds",AirQuality.Current.Pollutants.Provider:"ColorfulClouds",AirQuality.Current.Pollutants.Units.Replace:"",AirQuality.Current.Pollutants.Units.Mode:"Scale",AirQuality.Current.Index.Replace:"HJ6332012",AirQuality.Current.Index.Provider:"Calculate",AirQuality.Current.Index.ForceCNPrimaryPollutants:true,AirQuality.Comparison.ReplaceWhenCurrentChange:false,AirQuality.Comparison.Yesterday.PollutantsProvider:"QWeather",AirQuality.Comparison.Yesterday.IndexProvider:"ColorfulCloudsUS",AirQuality.Calculate.Algorithm:"EU_EAQI",AirQuality.Calculate.AllowOverRange:true,API.ColorfulClouds.Token:"",API.QWeather.Host:"devapi.qweather.com",API.QWeather.Token:"",API.WAQI.Token:"",Storage:"PersistentStore",LogLevel:"WARN"
