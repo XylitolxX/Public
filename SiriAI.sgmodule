@@ -1,6 +1,6 @@
 #!name=𝐒𝐢𝐫𝐢 𝐀𝐈 & 𝐂𝐡𝐚𝐭𝐆𝐏𝐓
 #!category=🧆 𝐄𝐧𝐡𝐚𝐧𝐜𝐞
-#!desc=Siri、Apple Intelligence、Private Cloud Compute 与 ChatGPT/OpenAI 专用分流（Surge 版）
+#!desc=Siri AI合集（自有）：Siri、Apple Intelligence、Private Cloud Compute 与 ChatGPT/OpenAI 专用分流（Surge 版）
 #!arguments=POLICY:𝐏𝐫𝐨𝐱𝐲
 #!arguments-desc=POLICY: 填写你配置中的代理策略组名称，默认 𝐏𝐫𝐨𝐱𝐲
 #!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/SiriAI.sgmodule

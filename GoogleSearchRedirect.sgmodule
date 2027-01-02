@@ -1,5 +1,5 @@
 #!name=𝐆𝐨𝐨𝐠𝐥𝐞 𝐒𝐞𝐚𝐫𝐜𝐡 𝐑𝐞𝐝𝐢𝐫𝐞𝐜𝐭
-#!desc=将 google.cn / g.cn 的搜索与地图请求 307 重定向到 google.com 对应域名，保留路径与查询参数。
+#!desc=Google搜索重定向：将 google.cn / g.cn 的搜索与地图请求 307 重定向到 google.com 对应域名，保留路径与查询参数。
 #!category=🧆 𝐄𝐧𝐡𝐚𝐧𝐜𝐞
 #!author=XylitolxX
 #!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/GoogleSearchRedirect.sgmodule

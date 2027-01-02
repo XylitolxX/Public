@@ -1,5 +1,5 @@
 #!name=𝐓𝐁 𝐈𝐧𝐬𝐭𝐚𝐧𝐭
-#!desc=v36：支持淘宝闪购（饿了么）12.12.8。修复：下单后灵动岛和锁屏进度不出来。自定义：淘宝闪购「我的 → 更多功能 / 全部功能 → 去广告设置」；淘宝里是「闪购 → 我的闪购 → 全部功能 → 去广告设置」。（镜像自 Hey-sayiwanna/Surge-Modules）
+#!desc=淘宝闪购去广告：v36：支持淘宝闪购（饿了么）12.12.8。修复：下单后灵动岛和锁屏进度不出来。自定义：淘宝闪购「我的 → 更多功能 / 全部功能 → 去广告设置」；淘宝里是「闪购 → 我的闪购 → 全部功能 → 去广告设置」。（镜像自 Hey-sayiwanna/Surge-Modules）
 #!author=Hey-sayiwanna
 #!homepage=https://github.com/XylitolxX/Public
 #!icon=https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TaobaoFlash/icon.png

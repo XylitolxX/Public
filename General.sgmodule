@@ -1,6 +1,6 @@
 #!name=🍟 𝐅𝐫𝐢𝐞𝐬: 🌐 𝐆𝐞𝐧𝐞𝐫𝐚𝐥 𝐄𝐧𝐡𝐚𝐧𝐜𝐞𝐝
 #!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/General.sgmodule
-#!desc=(📱 iOS版) 1.添加跳过代理部分段内容 2.添加返回真实IP段内容 3.添加不可MitM的域名，防止打断连接
+#!desc=通用增强：(📱 iOS版) 1.添加跳过代理部分段内容 2.添加返回真实IP段内容 3.添加不可MitM的域名，防止打断连接
 #!author=VirgilClyne
 #!homepage=https://github.com/VirgilClyne/GetSomeFries/wiki/🌐-通用
 #!icon=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bypass.png

@@ -1,5 +1,5 @@
 #!name=𝐀𝐩𝐩𝐥𝐞 𝐍𝐞𝐰𝐬
-#!desc=v7：支持 Apple News（iOS / iPadOS / macOS，含普通新闻稿与 News+ 杂志）。修复：大图不再触发「响应超过上限」警告。自定义：模块参数（繁体中文、翻译引擎、出口策略、译文样式、脚本引擎）。（镜像自 Hey-sayiwanna/Surge-Modules）
+#!desc=Apple News双语：v7：支持 Apple News（iOS / iPadOS / macOS，含普通新闻稿与 News+ 杂志）。修复：大图不再触发「响应超过上限」警告。自定义：模块参数（繁体中文、翻译引擎、出口策略、译文样式、脚本引擎）。（镜像自 Hey-sayiwanna/Surge-Modules）
 #!author=Hey-sayiwanna
 #!homepage=https://github.com/XylitolxX/Public
 #!category=🧆 𝐄𝐧𝐡𝐚𝐧𝐜𝐞

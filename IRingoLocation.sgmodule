@@ -1,7 +1,7 @@
 #!name= 𝐢𝐑𝐢𝐧𝐠𝐨: 📍 𝐋𝐨𝐜𝐚𝐭𝐢𝐨𝐧
 #!category=🥪 𝐈𝐑𝐢𝐧𝐆𝐨 𝐌𝐨𝐝𝐮𝐥𝐞
 #!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/IRingoLocation.sgmodule
-#!desc = 自定义「定位服务」\n通过「基于网络的地区检测」结果始终为用户设置的地区。
+#!desc = iRingo定位服务：自定义「定位服务」\n通过「基于网络的地区检测」结果始终为用户设置的地区。
 #!openUrl = http://boxjs.com/#/app/iRingo.Location
 #!author = VirgilClyne[https://github.com/VirgilClyne]
 #!homepage = https://NSRingo.github.io/guide/GeoServices/location

@@ -1,6 +1,6 @@
 #!name=𝐢𝐂𝐨𝐬𝐭 𝐀𝐈 𝐀𝐏𝐈 𝐌𝐨𝐧𝐢𝐭𝐨𝐫
 #!category=🧆 𝐄𝐧𝐡𝐚𝐧𝐜𝐞
-#!desc=用于监控主流AI大模型服务商(DeepSeek, SiliconFlow, Volcano Engine、Moonshot、Google、OpenRouter)的API请求耗时、模型名称及性能，并通过通知进行分析。支持日志等级配置。
+#!desc=AI API监控：用于监控主流AI大模型服务商(DeepSeek, SiliconFlow, Volcano Engine、Moonshot、Google、OpenRouter)的API请求耗时、模型名称及性能，并通过通知进行分析。支持日志等级配置。
 #!arguments=log_level:info
 #!arguments-desc=日志等级配置：info（默认）或 debug（详细调试日志）
 #!raw-url=https://raw.githubusercontent.com/XylitolxX/Public/main/iCostAI.sgmodule

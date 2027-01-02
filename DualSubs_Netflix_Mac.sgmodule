@@ -1,5 +1,5 @@
 #!name=𝐃𝐮𝐚𝐥𝐒𝐮𝐛𝐬 𝐍𝐞𝐭𝐟𝐥𝐢𝐱 𝐌𝐚𝐜
-#!desc=Surge Mac 网页版 Netflix 增强及双语字幕（基于 DualSubs Netflix v0.6.1 改写法：Mac 参数语法、网页端字幕拦截、QUIC 阻断防绕过 MITM）
+#!desc=DualSubs Netflix Mac版：Surge Mac 网页版 Netflix 增强及双语字幕（基于 DualSubs Netflix v0.6.1 改写法：Mac 参数语法、网页端字幕拦截、QUIC 阻断防绕过 MITM）
 #!openUrl=https://dualsubs.github.io/preferences/
 #!author=VirgilClyne (original), adapted for Surge Mac
 #!homepage=https://DualSubs.github.io/guide/netflix
